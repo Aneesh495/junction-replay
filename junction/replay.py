@@ -3,7 +3,12 @@ from .detect import inspect
 from .errors import require
 from .geometry import Ground
 from .media import decode
-from .rules import RULE, entries
+from .rules import RULE, entries, event
+from .tracking import associate, measurements
+from .occupancy import lane_events, contact_events
+from .context import hypotheses, opportunities
+from .stops import stop_check
+from .interval import Span
 
 
 def analyze(config, videos, log=None, keep=None):
@@ -25,15 +30,22 @@ def analyze(config, videos, log=None, keep=None):
 def evaluate(config, views, log):
     cameras = [view["frames"] for view in views.values()]
     events = []
-    for name, view in views.items():
-        tracks = {}
+    for camera in config["cameras"]:
+        name = camera["name"]
+        view = views[name]
+        tracks, flags = associate(name, view["frames"])
+        events.extend(flags)
         for frame in view["frames"]:
-            for obj in frame["objects"]:
-                track = name + "/" + obj["paint"]
-                obj["track"] = track
-                sample = dict(obj, id=frame["id"], index=frame["index"], time=frame["time"])
-                tracks.setdefault(track, []).append(sample)
+            events.append(event("signal", Span(*frame["time"]), [frame["id"]], color=frame["color"]))
+        events.extend(contact_events(view["frames"]))
         for samples in tracks.values():
-            events.extend(entries(samples, cameras, log, RULE))
+            events.extend(measurements(samples, RULE))
+            events.extend(lane_events(samples, RULE))
+            for crossing in entries(samples, cameras, log, RULE):
+                if camera.get("control_type") == "stop":
+                    crossing.update(color="unknown", source="stop", red_entry="inapplicable")
+                    events.extend(stop_check(samples, crossing, RULE))
+                events.append(crossing)
+    events.extend(list(opportunities(events, log)))
     return dict(version=1, rule=RULE, config=config, log=log, views=views,
-                events=sorted(events, key=lambda item: item["time"][0]))
+                context=hypotheses(events), events=sorted(events, key=lambda item: item["time"][0]))

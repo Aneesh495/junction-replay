@@ -15,8 +15,9 @@ def test_paired_demo(recording):
     a = analyze(config, videos)
     b = analyze(config, videos, log)
     assert a["views"] == b["views"]
-    assert len(a["events"]) == 2
-    for first, second in zip(a["events"], b["events"]):
+    entries = [[e for e in r["events"] if e["kind"] == "entry"] for r in (a, b)]
+    assert len(entries[0]) == len(entries[1]) == 2
+    for first, second in zip(*entries):
         assert first["time"][0] <= 1.6 <= first["time"][1]
         assert first["red_entry"] == "unresolved"
         assert second["red_entry"] == "supported"

@@ -11,7 +11,7 @@ def main():
     config, videos, log = demo()
     for label, source in [("camera", None), ("log", log)]:
         result = analyze(config, videos, source)
-        print(json.dumps({label: result["events"]}))
+        print(json.dumps({label: [e for e in result["events"] if e["kind"] == "entry"]}))
 
 
 if __name__ == "__main__":

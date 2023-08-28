@@ -55,12 +55,13 @@ def validate(config, log=None):
     names = set()
     for c in cameras:
         fields(c, ["name", "size", "intrinsics", "distortion", "control", "offset_s",
-                   "clock_error_s", "pixel_error", "survey_m", "masks", "signal"], ["mode"])
+                   "clock_error_s", "pixel_error", "survey_m", "masks", "signal"], ["mode", "control_type"])
         name = c["name"]
         require(isinstance(name, str) and re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,23}", name)
                 and name not in names, "camera", "Invalid or duplicate camera name")
         names.add(name)
         require(c.get("mode", "paint") in ("paint", "manual"), "mode", "Expected paint or manual")
+        require(c.get("control_type", "signal") in ("signal", "stop"), "control", "Unknown control type")
         vector(c["size"], 2, 64, 1920)
         require(all(type(v) is int for v in c["size"]), "size", "Expected integer dimensions")
         vector(c["distortion"], 5, -.5, .5)
