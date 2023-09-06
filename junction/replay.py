@@ -10,9 +10,10 @@ from .context import hypotheses, opportunities
 from .stops import stop_check
 from .interval import Span
 from .alignment import align, transitions
+from .review import apply
 
 
-def analyze(config, videos, log=None, keep=None):
+def analyze(config, videos, log=None, keep=None, actions=()):
     require(validate(config, log) == videos.keys(), "camera", "Video names must match calibration")
     views = {}
     for camera in config["cameras"]:
@@ -22,9 +23,10 @@ def analyze(config, videos, log=None, keep=None):
         for i, packet in enumerate(decode(videos[name], camera["size"])):
             frame, image = inspect(camera, ground, i, *packet)
             if keep:
-                keep(frame, image)
+                keep(frame, packet[-1])
             frames.append(frame)
         views[name] = dict(rms_px=ground.rms, frames=frames)
+    apply(config, views, list(actions))
     return evaluate(config, views, log)
 
 

@@ -19,7 +19,7 @@ def components(image):
                 yield paint, cv2.convexHull(contour).reshape(-1, 2)
 
 
-def observe(image, ground, paint, polygon):
+def observe(ground, paint, polygon):
     lo, hi, inside = ground.locate(polygon)
     lo, hi = np.asarray(lo), np.asarray(hi)
     front = Span(float(lo[:, 0].max()), float(hi[:, 0].max()))
@@ -41,7 +41,7 @@ def inspect(camera, ground, index, pts, base, time, image):
     dewarped = ground.dewarp(image)
     objects = []
     if camera.get("mode") != "manual":
-        objects = [observe(dewarped, ground, paint, path) for paint, path in components(dewarped)]
+        objects = [observe(ground, paint, path) for paint, path in components(dewarped)]
     name = camera["name"]
     frame = dict(id=f"{name}:{index}", index=index, pts=pts, base=base,
                  time=Span.around(time+camera["offset_s"], camera["clock_error_s"]).pair(),
