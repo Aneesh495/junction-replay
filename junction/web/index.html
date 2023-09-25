@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junction Replay</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <span class="mark"><i></i><i></i><i></i></span>
+  <strong>Junction Replay</strong>
+  <span id="caseID"></span>
+  <nav><button id="import">Open case</button><button id="demo">Lab scene</button>
+    <button id="download" class="solid">Export dossier ↓</button></nav>
+</header>
+<main>
+  <div id="status" role="status">Loading the paired recording…</div>
+  <section id="studio" hidden>
+    <div class="title">
+      <div><small id="label">GENERATED SCENE</small><h1>Intersection replay</h1></div>
+      <div id="switch"><button id="camera">Camera only</button><button id="log">With phase log</button></div>
+    </div>
+    <div class="workspace">
+      <div class="footage">
+        <div id="views"></div>
+        <div class="controls">
+          <button id="play" aria-label="Play">▶</button>
+          <button id="back" aria-label="Previous frame">‹</button>
+          <button id="next" aria-label="Next frame">›</button>
+          <output id="clock"></output>
+          <input type="range" id="seek" aria-label="Time in seconds" step=".001">
+          <label><input id="overlay" type="checkbox" checked> Tracks</label>
+        </div>
+        <div id="timeline"></div>
+      </div>
+      <aside>
+        <div class="section"><small>ENTRY REVIEW</small><h2 id="verdict"></h2><p id="explain"></p>
+          <div id="bounds"></div><div id="refs"></div>
+        </div>
+        <div class="section">
+          <small>FRAME INSPECTION</small>
+          <div id="measurements"></div>
+          <button id="challenge">Challenge or correct</button>
+        </div>
+        <details><summary>Alternative scenarios</summary><div id="stories"></div></details>
+      </aside>
+    </div>
+    <div class="events">
+      <div class="title"><h2>Event timeline</h2><select id="filter" aria-label="Event kind"></select></div>
+      <div id="list"></div>
+    </div>
+  </section>
+</main>
+<dialog id="open">
+  <form id="load">
+    <h2>Open a recording</h2>
+    <p>Use authorized video. Configure fixed privacy masks for all sensitive regions before loading. Check the redacted frames before sharing.</p>
+    <label>Camera calibration JSON<input id="config" type="file" accept=".json" required></label>
+    <div id="files"></div>
+    <label>Signal log JSON (optional)<input id="phase" type="file" accept=".json"></label>
+    <button type="submit" class="solid">Analyze</button><button type="button" class="cancel">Cancel</button>
+  </form>
+  <form id="resume"><label>Existing case ID<input id="existing" required></label><button>Reopen</button></form>
+</dialog>
+<dialog id="review">
+  <form id="edit">
+    <h2>Review a frame</h2>
+    <label>Frame<select id="frame"></select></label>
+    <label>Action<select id="kind">
+      <option value="challenge">Record a challenge</option>
+      <option value="signal">Correct signal</option>
+      <option value="remove">Remove object</option>
+      <option value="replace">Replace footprint</option>
+      <option value="add">Add footprint</option>
+    </select></label>
+    <label id="lamp">Signal<select id="color"><option>unknown</option><option>red</option><option>amber</option><option>green</option></select></label>
+    <label id="object">Object<select id="target"></select></label>
+    <div id="draw"><label>Label<input id="objectName" pattern="[a-zA-Z0-9_]+" maxlength="20" value="reviewed"></label>
+      <p>Click four corners around the ground footprint in order. Click again to restart.</p>
+      <canvas id="footprint"></canvas>
+    </div>
+    <label>Reason<textarea id="reason" required maxlength="500"></textarea></label>
+    <button class="solid">Save revision</button><button type="button" class="cancel">Cancel</button>
+  </form>
+</dialog>
+</body>
+</html>

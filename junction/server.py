@@ -6,7 +6,11 @@ from urllib.parse import urlsplit
 import base64
 import binascii
 
-from .codec import canonical, digest
+import cv2
+import numpy as np
+
+from .geometry import Ground
+from .codec import canonical
 from .config import fields, parse, validate
 from .errors import JunctionError, require
 from .evidence import unpack
@@ -49,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+                         "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
         if attachment:
             self.send_header("Content-Disposition", 'attachment; filename="'+attachment+'"')
         self.end_headers()
@@ -89,7 +93,13 @@ class Handler(BaseHTTPRequestHandler):
             if route == "case" and not tail:
                 self.send(canonical(payload))
             elif route == "frame" and tail and tail[0] in images:
-                self.send(images[tail[0]], "image/png")
+                data = images[tail[0]]
+                name = tail[0].split(":")[0]
+                camera = next(c for c in payload["report"]["config"]["cameras"] if c["name"] == name)
+                if any(camera["distortion"]):
+                    image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+                    data = cv2.imencode(".png", Ground(camera).dewarp(image))[1].tobytes()
+                self.send(data, "image/png")
             else:
                 raise JunctionError("path", "Unknown route")
         except (ValueError, OSError) as exc:
