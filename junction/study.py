@@ -9,7 +9,7 @@ KINDS = ("red", "green", "amber", "transition", "halt", "roll", "miss", "occlude
 SETUPS = ("axial", "oblique")
 VISIBILITY = ("clear", "glare", "blind")
 SPLIT = tuple((kind, angle, light, seed) for kind in KINDS for angle in SETUPS
-              for light in VISIBILITY for seed in range(4))
+              for light in VISIBILITY for seed in range(10, 14))
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,7 @@ class Trial:
 
     @property
     def crossing(self):
-        return 2.7 + self.seed*.035
+        return 2.7 + (self.seed % 10)*.035
 
     def position(self, t):
         elapsed = t - self.crossing
@@ -34,7 +34,7 @@ class Trial:
                 return 4*elapsed
             duration = 1.45 if self.kind == "halt" else .56
             return -1.8 + 4*min(0, elapsed+.45+duration)
-        return (4 + self.seed*.3)*elapsed
+        return (4 + (self.seed % 10)*.3)*elapsed
 
     def phase(self, t):
         if self.kind == "transition":
