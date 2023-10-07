@@ -25,6 +25,8 @@ def analyze(config, videos, log=None, keep=None, actions=()):
             if keep:
                 keep(frame, packet[-1])
             frames.append(frame)
+        require(all(int(k) < len(frames) for k in camera.get("frame_masks", {})),
+                "privacy", "Frame mask refers to missing frame")
         views[name] = dict(rms_px=ground.rms, frames=frames)
     apply(config, views, list(actions))
     return evaluate(config, views, log)

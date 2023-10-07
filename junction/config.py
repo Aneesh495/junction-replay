@@ -55,7 +55,7 @@ def validate(config, log=None):
     names = set()
     for c in cameras:
         fields(c, ["name", "size", "intrinsics", "distortion", "control", "offset_s",
-                   "clock_error_s", "pixel_error", "survey_m", "masks", "signal"], ["mode", "control_type"])
+                   "clock_error_s", "pixel_error", "survey_m", "masks", "signal"], ["mode", "control_type", "frame_masks"])
         name = c["name"]
         require(isinstance(name, str) and re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,23}", name)
                 and name not in names, "camera", "Invalid or duplicate camera name")
@@ -88,6 +88,13 @@ def validate(config, log=None):
                 "privacy", "Expected at most 128 privacy regions")
         for mask in c["masks"]:
             rect(mask, c["size"])
+        per_frame = c.get("frame_masks", {})
+        require(isinstance(per_frame, dict) and len(per_frame) <= 1200, "privacy", "Invalid frame masks")
+        for index, masks in per_frame.items():
+            require(re.fullmatch("0|[1-9][0-9]{0,3}", index) and isinstance(masks, list)
+                    and len(masks) <= 128, "privacy", "Invalid frame mask index or count")
+            for mask in masks:
+                rect(mask, c["size"])
     if log is not None:
         fields(log, ["version", "synchronized", "error_s", "phases"])
         require(type(log["version"]) is int and log["version"] == 1 and

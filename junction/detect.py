@@ -35,7 +35,8 @@ def observe(ground, paint, polygon):
 
 
 def inspect(camera, ground, index, pts, base, time, image):
-    for x, y, w, h in camera["masks"]:
+    masks = camera["masks"] + camera.get("frame_masks", {}).get(str(index), [])
+    for x, y, w, h in masks:
         image[y:y+h, x:x+w] = 0
     color = lamp(image, camera["signal"]) if camera["signal"] else "unknown"
     dewarped = ground.dewarp(image)
