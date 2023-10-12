@@ -1,0 +1,11 @@
+{
+  "description": "Visual marks read from the generated 640x384 frames. Pixel centers in the original image. Front and rear are midpoints of the cyan car edges. Marks are approximate to two pixels.",
+  "west": {
+    "reference": [[106,108],[106,307],[346,108],[346,307],[562,307]],
+    "car": [[10,270,171,173,171],[16,342,171,245,171],[21,404,171,307,171]]
+  },
+  "east": {
+    "reference": [[85,175],[148,367],[314,112],[377,303],[585,247]],
+    "car": [[10,267,192,174,218],[16,335,175,243,199],[21,394,157,302,184]]
+  }
+}
