@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "junction-replay"
+version = "0.1.0"
+description = "Local, calibrated intersection replay and signed evidence review"
+requires-python = ">=3.13,<3.14"
+readme = "README.md"
+dynamic = ["dependencies"]
+
+[project.scripts]
+junction = "junction.__main__:main"
+
+[tool.setuptools]
+packages = ["junction"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+junction = ["web/*.css", "web/*.html", "web/*.js"]
