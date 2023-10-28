@@ -31,7 +31,7 @@ def observe(ground, paint, polygon):
     plausible = 3.6 <= length <= 4.4 and 1.4 <= width <= 2.2
     return dict(paint=paint, polygon=polygon.tolist(), front=front.pair(), back=back.pair(),
                 left=left.pair(), right=right.pair(), inside=inside,
-                confidence=1.0 if plausible else .3, reliable=inside and plausible)
+                confidence=float(max(0., 1 - abs(length-4)/4 - abs(width-1.8)/1.8)), reliable=inside and plausible)
 
 
 def inspect(camera, ground, index, pts, base, time, image):

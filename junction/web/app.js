@@ -52,8 +52,9 @@ async function bitmap(frame){
     cache.set(key,picture);
     if(cache.size > 36){
       const oldest = cache.keys().next().value;
+      const previous = cache.get(oldest);
       cache.delete(oldest);
-      cache.get(oldest)?.then(img=>img.close());
+      previous.then(img=>img.close()).catch(()=>{});
     }
   }
   return cache.get(key);
@@ -88,6 +89,7 @@ function drawViews(){
     for(const obj of frame.objects){
       const speed = report.events.find(e=>e.kind==="speed" && e.track===obj.track && e.refs[1]===frame.id);
       const row = el("div");
+      row.title=obj.reviewer ? "Reviewer annotation" : "Shape match "+Math.round(obj.confidence*100)+"%";
       row.append(el("span",obj.track),el("span",speed ? range(speed.mps)+" m/s" : "Unknown speed","mono"));
       $("measurements").append(row);
     }
@@ -183,9 +185,10 @@ async function openCase(id){
   current=id;
   report=payload.report;
   views=report.config.cameras.map(c=>report.views[c.name]);
-  $("caseID").textContent=id.slice(0,12);
   $("caseID").title=id;
   $("label").textContent=(original ? "GENERATED SCENE" : "LOCAL CASE")+"  /  "+report.rule.id;
+  $("label").title=report.status.flags.join(", ");
+  $("caseID").textContent=id.slice(0,12)+" · "+report.status.mode;
   $("switch").hidden=!alternative;
   $("log").classList.toggle("active",!!report.log);
   $("camera").classList.toggle("active",!report.log);

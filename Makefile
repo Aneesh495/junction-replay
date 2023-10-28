@@ -5,7 +5,7 @@ PY = .venv/bin/python
 bootstrap:
 	$(PYTHON) -m venv .venv
 	$(PY) -m pip install --no-cache-dir -r requirements-test.txt -r requirements-build.txt
-	$(PY) -m pip install --no-build-isolation --no-deps .
+	$(PY) -m pip install --no-cache-dir --no-build-isolation --no-deps .
 
 demo:
 	$(PY) -m junction demo
