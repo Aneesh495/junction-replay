@@ -1,0 +1,8 @@
+digraph {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, nodesep=0.3, ranksep=0.45];
+  node [shape=box, style="filled,rounded", color="#236455", fillcolor="#e0f5ed", fontname="Helvetica", fontsize=12, margin=0.14];
+  edge [color="#557884", arrowsize=0.7];
+  "West clock" -> "Nearest pair";
+  "East clock" -> "Nearest pair";
+  "Nearest pair" -> "Offset bounds";
+}
