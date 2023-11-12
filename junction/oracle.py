@@ -32,6 +32,12 @@ def check(report, images):
                 require(track.startswith(name+"/"), "identity", "Cross-camera identity merge")
                 tracks.setdefault(track, {})[ref] = obj
     require(frames.keys() == images.keys(), "frames", "Frame inventory mismatch")
+    for pair in report["pairs"]:
+        a, b = (frames[ref] for ref in pair["refs"])
+        require(a["id"].split(":")[0] != b["id"].split(":")[0], "alignment", "Same-camera pair")
+        delta = [b["time"][0]-a["time"][1], b["time"][1]-a["time"][0]]
+        require(delta == pair["offset_s"] and max(map(abs, delta)) <= report["rule"]["max_gap_s"],
+                "alignment", "Invalid paired uncertainty")
     log = report["log"]
     rows = log["phases"] if log else []
     refs = set(frames) | {f"log:{i}" for i in range(len(rows))}
@@ -39,13 +45,49 @@ def check(report, images):
         require(e["refs"] and set(e["refs"]) <= refs, "reference", "Orphan event")
         if "track" in e:
             require(e["track"] in tracks, "identity", "Unknown track")
+        if e["kind"] == "speed":
+            check_speed(e, frames, tracks[e["track"]])
         if e["kind"] != "entry":
             continue
+        if e["source"] != "track gap":
+            check_bracket(e, frames, tracks[e["track"]], report["rule"])
         if e["red_entry"] == "supported":
             require(e["color"] == "red", "verdict", "Non-red finding")
             check_red(e, frames, tracks[e["track"]], log, report["rule"])
         if e["color"] == "unknown":
             require(e["red_entry"] in ("unresolved", "inapplicable"), "verdict", "Unknown phase")
+
+
+def check_speed(event, frames, objects):
+    a, b = event["refs"]
+    shortest = frames[b]["time"][0] - frames[a]["time"][1]
+    longest = frames[b]["time"][1] - frames[a]["time"][0]
+    require(0 < shortest <= longest, "speed", "Invalid sample spacing")
+    low, high = 0, 0
+    for axis in ("front", "left"):
+        x, y = objects[a][axis], objects[b][axis]
+        gap = max(x[0]-y[1], y[0]-x[1], 0)
+        far = max(abs(x[1]-y[0]), abs(y[1]-x[0]))
+        low += gap*gap
+        high += far*far
+    a, b = event["mps"]
+    require(isclose((a*longest)**2, low, abs_tol=1e-10) and
+            isclose((b*shortest)**2, high, abs_tol=1e-10) and a >= 0 and b >= 0,
+            "speed", "Incorrect displacement interval")
+
+
+def check_bracket(event, frames, objects, rule):
+    path = [r for r in event["refs"] if r in objects]
+    first, last = path[0], path[-1]
+    start, finish = frames[first]["time"], frames[last]["time"]
+    distances = [rule["stop_x"] - x for x in objects[first]["front"]]
+    remaining = [x - rule["stop_x"] for x in objects[last]["front"]]
+    require(min(distances+remaining)>0, "entry", "Invalid entry bracket")
+    # Enumerate endpoint combinations independently of the production formula.
+    times = [(a*y+b*x)/(x+y) for a in start for b in finish
+             for x in distances for y in remaining]
+    require(isclose(min(times), event["time"][0], abs_tol=1e-10) and
+            isclose(max(times), event["time"][1], abs_tol=1e-10), "entry", "Changed crossing bounds")
 
 
 def check_red(event, frames, objects, log, rule):
