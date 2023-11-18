@@ -84,7 +84,7 @@ def motion(a, b, max_gap):
         mean = degrees(atan2(dy.lo+dy.hi, dx.lo+dx.hi))
         angles = [degrees(atan2(y, x)) for x in (dx.lo, dx.hi) for y in (dy.lo, dy.hi)]
         offsets = [(angle-mean+180)%360-180 for angle in angles]
-        heading = [mean+min(offsets), mean+max(offsets)]
+        heading = [round(mean+min(offsets), 9), round(mean+max(offsets), 9)]
     return speed, heading
 
 
