@@ -49,6 +49,9 @@ def check(report, images):
             check_speed(e, frames, tracks[e["track"]])
         if e["kind"] != "entry":
             continue
+        path = e["bracket"]
+        require(len(path) >= 2 and path == e["refs"][:len(path)] and
+                all(ref in tracks[e["track"]] for ref in path), "entry", "Invalid track references")
         if e["source"] != "track gap":
             check_bracket(e, frames, tracks[e["track"]], report["rule"])
         if e["red_entry"] == "supported":
@@ -77,7 +80,7 @@ def check_speed(event, frames, objects):
 
 
 def check_bracket(event, frames, objects, rule):
-    path = [r for r in event["refs"] if r in objects]
+    path = event["bracket"]
     first, last = path[0], path[-1]
     start, finish = frames[first]["time"], frames[last]["time"]
     distances = [rule["stop_x"] - x for x in objects[first]["front"]]
@@ -92,7 +95,7 @@ def check_bracket(event, frames, objects, rule):
 
 def check_red(event, frames, objects, log, rule):
     lo, hi = event["time"]
-    path = [r for r in event["refs"] if r in objects]
+    path = event["bracket"]
     first, last = path[0], path[-1]
     require(objects[first]["front"][1] < rule["stop_x"] < objects[last]["front"][0],
             "entry", "Entry lacks a bracket")
