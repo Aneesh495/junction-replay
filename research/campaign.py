@@ -8,8 +8,11 @@ import time
 import resource
 import sys
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from junction.codec import canonical, digest
-from junction.replay import analyze
+from junction.evidence import seal, verify
+from junction.errors import require
 from junction.study import SPLIT, Trial
 from junction.tracking import predict
 from .metrics import predictions, stratify
@@ -17,7 +20,10 @@ from .metrics import predictions, stratify
 
 def run_episode(trial):
     config, videos, truth = trial.render()
-    result = analyze(config, videos)
+    # Keep the ephemeral signing key and video in memory for this episode only.
+    key = Ed25519PrivateKey.generate()
+    dossier, _ = seal(config, videos, None, [], key)
+    result = verify(dossier, key.public_key().public_bytes_raw(), videos)["report"]
     view = result["views"]["west"]
     frames = view["frames"]
     events = result["events"]
@@ -25,7 +31,8 @@ def run_episode(trial):
     front, speed, forecast = [], [], []
     tracks = defaultdict(list)
     for f, annotation in zip(frames,truth,strict=True):
-        assert f["pts"] == annotation["ms"] and f["base"] == "1/1000"
+        require(f["pts"] == annotation["ms"] and f["base"] == "1/1000",
+                "pts", trial.key + " differs from the scripted clock")
         for obj in f["objects"]:
             if not obj["reliable"]:
                 continue
@@ -44,7 +51,7 @@ def run_episode(trial):
             speed.append([*event["mps"],expected])
     return dict(**asdict(trial), key=trial.key, media_sha256=digest(videos["west"]),
                 truth_sha256=digest(canonical(truth)), report_sha256=digest(canonical(result)),
-                found=predictions(events), frames=len(frames), detected=len(front),
+                found=predictions(events), frames=len(frames), detected=len(front), raw_verified=True,
                 rms_px=view["rms_px"], front=front, speed=speed, forecast=forecast,
                 entry=[[*e["time"],trial.crossing] for e in entries],
                 unresolved=not entries or any(e["red_entry"]=="unresolved" for e in entries))
