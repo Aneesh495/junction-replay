@@ -29,7 +29,7 @@ def command_line():
         if name == "export":
             sub.add_argument("output")
         if name == "review":
-            sub.add_argument("action")
+            sub.add_argument("action", help="JSON action or ordered list of actions")
     key = commands.add_parser("key")
     key.add_argument("output")
     check = commands.add_parser("verify")
@@ -91,7 +91,7 @@ def dispatch(args):
         case = store.ingest(config, video_map(args.videos), log)
         return dict(case=case, status=store.load(case)[1]["report"]["status"])
     if args.command == "review":
-        return dict(case=store.revise(args.case, parse(read(args.action, 20_000))))
+        return dict(case=store.revise(args.case, parse(read(args.action, 1_000_000))))
     if args.command == "inspect":
         return store.load(args.case)[1]
     if args.command == "export":
