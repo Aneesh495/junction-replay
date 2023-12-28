@@ -24,6 +24,12 @@ def run(browser, server, root):
     page.wait_for_function("document.querySelector('canvas').width===640")
     if len(sys.argv) > 1:
         page.screenshot(path=sys.argv[1], full_page=True)
+    page.locator("#filter").select_option("speed")
+    page.locator("#list .row").first.click()
+    expect(verdict).to_have_text("speed")
+    expect(page.locator("#refs button")).to_have_count(2)
+    page.locator("#refs button").first.click()
+    expect(page.locator("#views article.evidence")).to_have_count(1)
     page.locator("#log").click()
     expect(verdict).to_have_text("Red entry supported")
     page.locator("#camera").click()
