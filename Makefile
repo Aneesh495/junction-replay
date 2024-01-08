@@ -1,8 +1,11 @@
 PYTHON ?= python3.13
 PY = .venv/bin/python
 
-.PHONY: bootstrap demo test browser acceptance verify release
-bootstrap:
+.PHONY: bootstrap models demo test browser acceptance verify release
+models:
+	$(PYTHON) -m research.weights
+
+bootstrap: models
 	$(PYTHON) -m venv .venv
 	$(PY) -m pip install --no-cache-dir -r requirements-test.txt -r requirements-build.txt
 	$(PY) -m pip install --no-cache-dir --no-build-isolation --no-deps .

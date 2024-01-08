@@ -1,0 +1,20 @@
+{
+  "traffic": {
+    "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox/object_detection_yolox_2022nov.onnx",
+    "size": 35858002,
+    "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+    "license": "Apache-2.0"
+  },
+  "face": {
+    "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+    "size": 232589,
+    "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "license": "MIT"
+  },
+  "plate": {
+    "url": "https://huggingface.co/tinylens/license-plate-detector-small/resolve/1b6f82f3be16c1fa1214576807721202275357e7/onnx/model.onnx",
+    "size": 17973932,
+    "sha256": "c30c931be34b0ac05ef02595030b6a5a2877a8adecb7c062a703457e2145a2f0",
+    "license": "Apache-2.0"
+  }
+}
