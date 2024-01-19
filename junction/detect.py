@@ -34,17 +34,17 @@ def observe(ground, paint, polygon):
                 confidence=float(max(0., 1 - abs(length-4)/4 - abs(width-1.8)/1.8)), reliable=inside and plausible)
 
 
-def inspect(camera, ground, index, pts, base, time, image):
-    masks = camera["masks"] + camera.get("frame_masks", {}).get(str(index), [])
-    for x, y, w, h in masks:
-        image[y:y+h, x:x+w] = 0
+def inspect(camera, ground, index, pts, base, time, image, privacy=None):
+    # Callers provide pixels with both operator and automatic masks applied.
     color = lamp(image, camera["signal"]) if camera["signal"] else "unknown"
     dewarped = ground.dewarp(image)
     objects = []
-    if camera.get("mode") != "manual":
+    if camera.get("mode", "paint") == "paint":
         objects = [observe(ground, paint, path) for paint, path in components(dewarped)]
     name = camera["name"]
     frame = dict(id=f"{name}:{index}", index=index, pts=pts, base=base,
                  time=Span.around(time+camera["offset_s"], camera["clock_error_s"]).pair(),
                  color=color, objects=objects)
+    if privacy is not None:
+        frame["privacy"] = privacy
     return frame, dewarped
