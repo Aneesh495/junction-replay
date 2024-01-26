@@ -40,6 +40,8 @@ def quality(views, config, log):
     flags = []
     if any(policy(cam) == "auto" for cam in config["cameras"]):
         flags.append("privacy_review_required")
+    if any(cam.get("mode") == "traffic" for cam in config["cameras"]):
+        flags.append("image_boxes_need_ground_review")
     if log and not log["synchronized"]:
         flags.append("untrusted_log_clock")
     if any(cam["clock_error_s"] * 2 >= RULE["max_gap_s"] for cam in config["cameras"]):
