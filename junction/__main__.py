@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from .codec import digest, read
-from .config import parse, validate
+from .config import parse, for_import
 from .errors import JunctionError, require
 from .evidence import verify, LIMIT
 from .media import MAX_BYTES
@@ -23,6 +23,8 @@ def command_line():
     ingest.add_argument("config")
     ingest.add_argument("videos", nargs="+", metavar="NAME=VIDEO")
     ingest.add_argument("--log")
+    ingest.add_argument("--detector", choices=["traffic", "manual", "paint"])
+    ingest.add_argument("--privacy", choices=["auto", "opaque", "manual"])
     for name in ("inspect", "export", "review"):
         sub = commands.add_parser(name)
         sub.add_argument("case")
@@ -87,7 +89,7 @@ def dispatch(args):
     if args.command == "ingest":
         config = parse(read(args.config, 1_000_000))
         log = parse(read(args.log, 1_000_000)) if args.log else None
-        validate(config, log)
+        config = for_import(config, log, args.detector, args.privacy)
         case = store.ingest(config, video_map(args.videos), log)
         return dict(case=case, status=store.load(case)[1]["report"]["status"])
     if args.command == "review":

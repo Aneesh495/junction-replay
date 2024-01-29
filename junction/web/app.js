@@ -80,6 +80,12 @@ function outline(ctx,obj){
 function drawViews(){
   const rev = ++generation;
   $("measurements").replaceChildren();
+  const masks = active.flatMap(frame=>frame.privacy?.detections || []);
+  const redaction = $("redaction");
+  redaction.hidden = !active.some(frame=>frame.privacy);
+  const faces = masks.filter(b=>b.kind==="face").length;
+  const plates = masks.filter(b=>b.kind==="plate").length;
+  redaction.textContent = faces+" face and "+plates+" plate detections. Check all frames before sharing.";
   active.forEach(async (frame,i)=>{
     const card = $("views").children[i];
     const canvas = card.querySelector("canvas");
@@ -318,7 +324,9 @@ $("load").onsubmit=e=>{
     const log=$("phase").files.length ? JSON.parse(await $("phase").files[0].text()) : null;
     const videos=Object.create(null);
     for(const input of $("files").querySelectorAll("input")) videos[input.dataset.name]=await readVideo(input.files[0]);
-    const result=await (await api("/ingest",{config,log,videos})).json();
+    const detector=$("detector").value || null;
+    const privacy=$("privacy").value || null;
+    const result=await (await api("/ingest",{config,log,videos,detector,privacy})).json();
     original=alternative=null;
     await openCase(result.case);
   });

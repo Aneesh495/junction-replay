@@ -42,6 +42,7 @@
         <div class="section">
           <small>FRAME INSPECTION</small>
           <div id="measurements"></div>
+          <p id="redaction" hidden></p>
           <button id="challenge">Challenge or correct</button>
         </div>
         <details><summary>Alternative scenarios</summary><div id="stories"></div></details>
@@ -56,7 +57,19 @@
 <dialog id="open">
   <form id="load">
     <h2>Open a recording</h2>
-    <p>Use authorized video. Configure fixed privacy masks for all sensitive regions before loading. Check the redacted frames before sharing.</p>
+    <p>Use authorized video. Automatic masks cover detected faces, plates, people and vehicles. Check every frame before sharing.</p>
+    <label>Detection<select id="detector">
+      <option value="">Use calibration or traffic detector</option>
+      <option value="traffic">Traffic detector</option>
+      <option value="manual">Manual footprints</option>
+      <option value="paint">Lab paint colors</option>
+    </select></label>
+    <label>Privacy<select id="privacy">
+      <option value="">Use calibration or automatic masks</option>
+      <option value="auto">Automatic masks</option>
+      <option value="opaque">Hide all pixels</option>
+      <option value="manual">Operator masks only</option>
+    </select></label>
     <label>Camera calibration JSON<input id="config" type="file" accept=".json" required></label>
     <div id="files"></div>
     <label>Signal log JSON (optional)<input id="phase" type="file" accept=".json"></label>

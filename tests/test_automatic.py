@@ -27,6 +27,19 @@ def fixture(monkeypatch, privacy="auto", mode="manual"):
     return key, public, data
 
 
+def test_default_import_preserves_explicit_profile():
+    from junction.config import for_import
+    cam = View(scale=1).camera
+    config = dict(version=1, cameras=[cam])
+    output = for_import(config)["cameras"][0]
+    assert output["privacy"] == "auto" and output["mode"] == "traffic"
+    assert "privacy" not in cam
+    cam.update(mode="paint", privacy="manual")
+    assert for_import(config) == config
+    with pytest.raises(JunctionError, match="requires automatic"):
+        for_import(config, detector="traffic")
+
+
 def test_proposals_do_not_assert_motions(monkeypatch):
     _, public, data = fixture(monkeypatch, mode="traffic")
     report = verify(data, public)["report"]
