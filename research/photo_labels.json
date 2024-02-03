@@ -1,0 +1,349 @@
+{
+  "astronaut": {
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/e8a42ba85aaf5fd9322ef9ca51bc21063b22fcae/skimage/data/astronaut.png",
+    "sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+    "author": "NASA, via scikit-image",
+    "license": "public domain",
+    "traffic": [],
+    "privacy": [
+      [
+        "face",
+        174,
+        55,
+        103,
+        123
+      ]
+    ]
+  },
+  "bike": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Bicycle_in_Copenhagen_-_DSC07735.JPG",
+    "sha256": "aa5beac3e9a9985a81e4eecabb5fcbf4d039e6dcb4449f5c2c8a6348cd538a7a",
+    "author": "Daderot",
+    "license": "CC0",
+    "traffic": [
+      [
+        "bicycle",
+        166,
+        52,
+        654,
+        578
+      ]
+    ],
+    "privacy": []
+  },
+  "bus": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/25/Embouteillage_Bus.JPG",
+    "sha256": "241f6ebbb48b08134c478b77ce4b451ead34d66d058bf6749d40fcbbfb4313da",
+    "author": "Cartedd",
+    "license": "public domain",
+    "traffic": [
+      [
+        "car",
+        215,
+        529,
+        475,
+        373
+      ],
+      [
+        "car",
+        103,
+        430,
+        259,
+        220
+      ],
+      [
+        "bus",
+        365,
+        177,
+        325,
+        455
+      ],
+      [
+        "car",
+        306,
+        343,
+        71,
+        100
+      ],
+      [
+        "car",
+        135,
+        388,
+        152,
+        80
+      ],
+      [
+        "truck",
+        126,
+        284,
+        159,
+        146
+      ],
+      [
+        "car",
+        167,
+        202,
+        28,
+        26
+      ],
+      [
+        "bus",
+        217,
+        81,
+        43,
+        39
+      ],
+      [
+        "bus",
+        319,
+        253,
+        49,
+        57
+      ]
+    ],
+    "privacy": [
+      [
+        "plate",
+        446,
+        698,
+        138,
+        34
+      ],
+      [
+        "plate",
+        214,
+        538,
+        83,
+        22
+      ],
+      [
+        "plate",
+        356,
+        401,
+        22,
+        12
+      ],
+      [
+        "plate",
+        170,
+        218,
+        21,
+        6
+      ]
+    ]
+  },
+  "parallel": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Parallel_parking_--_5-28-2009.jpg",
+    "sha256": "a0d378cf3b47e3eec12a935f5c336c4cf2509799ea4e3bdb61c120f459e80ef7",
+    "author": "IFCAR",
+    "license": "public domain",
+    "traffic": [
+      [
+        "car",
+        262,
+        82,
+        275,
+        196
+      ],
+      [
+        "car",
+        414,
+        110,
+        265,
+        186
+      ],
+      [
+        "car",
+        185,
+        85,
+        156,
+        156
+      ],
+      [
+        "car",
+        113,
+        50,
+        188,
+        168
+      ],
+      [
+        "car",
+        566,
+        141,
+        113,
+        155
+      ]
+    ],
+    "privacy": [
+      [
+        "face",
+        307,
+        50,
+        11,
+        15
+      ],
+      [
+        "face",
+        341,
+        57,
+        15,
+        16
+      ],
+      [
+        "face",
+        415,
+        53,
+        14,
+        15
+      ],
+      [
+        "face",
+        471,
+        41,
+        16,
+        18
+      ],
+      [
+        "plate",
+        451,
+        165,
+        24,
+        16
+      ],
+      [
+        "plate",
+        194,
+        126,
+        19,
+        12
+      ]
+    ]
+  },
+  "parking": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/1/19/Parking_lot_full_of_cars_%28Fayetteville%2C_AR%29.jpg",
+    "sha256": "0792397197469defec28edca68af6f64d58ee7d37c3a03bfdba48d06ad2b4608",
+    "author": "Rmcclen",
+    "license": "public domain",
+    "traffic": [
+      [
+        "car",
+        8,
+        430,
+        443,
+        170
+      ],
+      [
+        "car",
+        358,
+        482,
+        415,
+        118
+      ],
+      [
+        "car",
+        658,
+        493,
+        142,
+        107
+      ],
+      [
+        "car",
+        0,
+        509,
+        133,
+        91
+      ]
+    ],
+    "privacy": [
+      [
+        "face",
+        609,
+        431,
+        21,
+        29
+      ],
+      [
+        "plate",
+        454,
+        572,
+        49,
+        17
+      ]
+    ]
+  },
+  "pickup": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Jeep_Comanche_Pioneer_white_MD_t.jpg",
+    "sha256": "e1f6994c8fd4ac71ea412f4ecbf39e3fab4f27ef0ca20f2c4ac5441f256e2e4e",
+    "author": "Christopher Ziemnowicz",
+    "license": "public domain",
+    "traffic": [
+      [
+        "truck",
+        59,
+        76,
+        740,
+        590
+      ],
+      [
+        "truck",
+        712,
+        147,
+        140,
+        114
+      ],
+      [
+        "car",
+        0,
+        171,
+        230,
+        123
+      ]
+    ],
+    "privacy": [
+      [
+        "face",
+        369,
+        125,
+        53,
+        65
+      ],
+      [
+        "face",
+        42,
+        190,
+        25,
+        25
+      ],
+      [
+        "plate",
+        359,
+        453,
+        132,
+        70
+      ]
+    ]
+  },
+  "scooter": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Yamaha_Mint.jpg",
+    "sha256": "014e85eaa2ea2c5301fa1eb251dcdd9abd9537ab056123b02b5dba74f9aa9d56",
+    "author": "TTTNIS",
+    "license": "public domain",
+    "traffic": [
+      [
+        "motorcycle",
+        94,
+        52,
+        776,
+        778
+      ],
+      [
+        "car",
+        109,
+        0,
+        664,
+        220
+      ]
+    ],
+    "privacy": []
+  }
+}
