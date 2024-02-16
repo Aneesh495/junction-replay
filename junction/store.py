@@ -13,6 +13,7 @@ from .config import validate
 from .errors import require
 from .evidence import seal, verify, LIMIT
 from .media import MAX_BYTES
+from .review import add_masks
 
 
 def write_private(path, data):
@@ -105,4 +106,5 @@ class Store:
                 "raw", "Source changed since ingestion")
         batch = action if isinstance(action, list) else [action]
         require(batch, "review", "Empty revision")
+        add_masks(report["config"], batch)
         return self.ingest(report["config"], videos, report["log"], payload["review"]+batch)

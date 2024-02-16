@@ -47,6 +47,20 @@ def run(browser, server, root):
     data = Path(download.value.path()).read_bytes()
     result = verify(data, server.store.public)
     assert result["review"][0]["color"] == "amber"
+    page.locator("#challenge").click()
+    page.locator("#kind").select_option("mask")
+    canvas = page.locator("#footprint")
+    expect(canvas).to_have_attribute("width", "640")
+    for x, y in [(20,20),(62,56)]:
+        canvas.click(position={"x": x, "y": y})
+    page.locator("#reason").fill("Mask missed area")
+    before = page.locator("#caseID").inner_text()
+    page.locator("#edit .solid").click()
+    expect(page.locator("#caseID")).not_to_have_text(before)
+    with page.expect_download() as download:
+        page.locator("#download").click()
+    result = verify(Path(download.value.path()).read_bytes(), server.store.public)
+    assert result["review"][-1]["kind"] == "mask"
     out = root/"inputs"
     sample(server.store, out)
     page.locator("#import").click()

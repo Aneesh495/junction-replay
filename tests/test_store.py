@@ -35,6 +35,18 @@ def test_batch_review_is_atomic(tmp_path):
     assert any(e.get("track")=="west/a.1" and e["kind"]=="entry" for e in payload["report"]["events"])
 
 
+def test_mask_revision_recomputes_signal_and_binds_review(tmp_path):
+    config, videos, _ = demo()
+    store = Store(tmp_path/"case")
+    first = store.ingest(config, videos)
+    correction = dict(kind="mask", frame="west:0", rect=[550,14,36,96], reason="Private region")
+    revised = store.revise(first, correction)
+    payload = store.load(revised)[1]
+    assert payload["review"] == [correction]
+    assert payload["report"]["views"]["west"]["frames"][0]["color"] == "unknown"
+    assert store.load(first)[1]["report"]["views"]["west"]["frames"][0]["color"] == "green"
+
+
 def test_failed_ingestion_leaves_no_case(tmp_path):
     config, videos, log = demo()
     store = Store(tmp_path/"case")

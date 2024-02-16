@@ -339,20 +339,39 @@ $("resume").onsubmit=e=>{
 };
 function reviewFrame(){return active.find(f=>f.id===$("frame").value);}
 async function sketch(){
-  const canvas=$("footprint"),img=await bitmap(reviewFrame());
+  const canvas=$("footprint");
+  const masking=$("kind").value==="mask";
+  const img=masking ? await createImageBitmap(await (await api("/masked/"+current+"/"+reviewFrame().id)).blob())
+    : await bitmap(reviewFrame());
   canvas.width=img.width;
   canvas.height=img.height;
   const ctx=canvas.getContext("2d");
   ctx.drawImage(img,0,0);
   ctx.fillStyle="#83e4c7";
   for(const [x,y] of points) ctx.fillRect(x-4,y-4,8,8);
+  if(masking){
+    img.close();
+    if(points.length===2){
+      ctx.fillStyle="#000";
+      ctx.fillRect(...maskRect());
+    }
+  }
+}
+function maskRect(){
+  const [[a,b],[c,d]]=points;
+  const x=Math.floor(Math.min(a,c)),y=Math.floor(Math.min(b,d));
+  return [x,y,Math.ceil(Math.max(a,c))-x,Math.ceil(Math.max(b,d))-y];
 }
 function editMode(){
   points=[];
   const kind=$("kind").value;
   $("lamp").hidden=kind!=="signal";
   $("object").hidden=!["remove","replace"].includes(kind);
-  $("draw").hidden=!["add","replace"].includes(kind);
+  $("draw").hidden=!["add","replace","mask"].includes(kind);
+  $("objectName").closest("label").hidden=kind==="mask";
+  $("instructions").textContent = kind==="mask"
+    ? "Click opposite corners of the region on the original frame. Click again to restart."
+    : "Click four corners around the ground footprint in order. Click again to restart.";
   $("target").replaceChildren(...reviewFrame().objects.map((obj,i)=>new Option(obj.track,i)));
   if(!$("draw").hidden) sketch();
 }
@@ -366,7 +385,7 @@ $("challenge").onclick=()=>{
 $("frame").onchange=$("kind").onchange=editMode;
 $("footprint").onclick=e=>{
   const canvas=$("footprint");
-  if(points.length===4) points=[];
+  if(points.length===($("kind").value==="mask" ? 2 : 4)) points=[];
   points.push([e.offsetX*canvas.width/canvas.clientWidth,e.offsetY*canvas.height/canvas.clientHeight]);
   sketch();
 };
@@ -375,7 +394,10 @@ $("edit").onsubmit=e=>{
   const action={frame:$("frame").value,kind:$("kind").value,reason:$("reason").value};
   if(!$("lamp").hidden) action.color=$("color").value;
   if(!$("object").hidden) action.object=Number($("target").value);
-  if(!$("draw").hidden){action.polygon=points;action.label=$("objectName").value;}
+  if(action.kind==="mask"){
+    if(points.length!==2){$("instructions").textContent="Select two corners before saving.";return;}
+    action.rect=maskRect();
+  }else if(!$("draw").hidden){action.polygon=points;action.label=$("objectName").value;}
   $("review").close();
   task(async()=>{
     const result=await (await api("/review",{case:current,action})).json();
