@@ -234,11 +234,13 @@ async function openCase(id){
   $("camera").classList.toggle("active",!report.log);
   $("studio").hidden=false;
   $("views").replaceChildren();
+  $("clips").replaceChildren();
   for(const c of report.config.cameras){
     const card=el("article"),bar=el("div",undefined,"bar");
     bar.append(el("strong",c.name),el("span"));
     card.append(bar,el("canvas"));
     $("views").append(card);
+    $("clips").append(button(c.name+" MKV ↓",()=>task(()=>download("/video/"+current+"/"+c.name,c.name+".mkv"))));
   }
   start=Math.min(...views.map(v=>midpoint(v.frames[0].time)));
   end=Math.max(...views.map(v=>midpoint(v.frames.at(-1).time)));
@@ -285,15 +287,17 @@ function step(direction){
 }
 $("next").onclick=()=>step(1);
 $("back").onclick=()=>step(-1);
+async function download(path,name){
+  const url=URL.createObjectURL(await (await api(path)).blob());
+  const link=el("a");
+  link.href=url;
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
 $("download").onclick=()=>task(async()=>{
-  for(const [path,name] of [["/export/"+current,"review.jr"],["/key","public.key"]]){
-    const url=URL.createObjectURL(await (await api(path)).blob());
-    const link=el("a");
-    link.href=url;
-    link.download=name;
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),3000);
-  }
+  await download("/export/"+current,"review.jr");
+  await download("/key","public.key");
 });
 $("import").onclick=()=>{pause();$("open").showModal();};
 for(const b of document.querySelectorAll(".cancel")) b.onclick=()=>b.closest("dialog").close();

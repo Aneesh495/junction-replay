@@ -86,6 +86,12 @@ class Handler(BaseHTTPRequestHandler):
             parts = urlsplit(self.path).path.split("/")
             require(len(parts) in (3, 4), "path", "Unknown route")
             _, route, case, *tail = parts
+            if route == "video" and tail:
+                from .redacted import render
+                data, _ = self.server.store.load(case)
+                video, _ = render(data, self.server.store.public, tail[0])
+                self.send(video, "video/x-matroska", attachment=tail[0]+".mkv")
+                return
             if route == "export" and not tail:
                 self.send(self.server.store.load(case)[0], "application/octet-stream", attachment="review.jr")
                 return
