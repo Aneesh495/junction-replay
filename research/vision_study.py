@@ -19,6 +19,7 @@ from junction.config import parse
 from junction.detect import components
 from junction.errors import require
 from junction.evidence import seal, unpack, verify
+from junction.redacted import render
 from junction.media import encode
 from junction.vision import VEHICLES
 from junction.weights import MODELS
@@ -31,6 +32,7 @@ def source(name, sample, root):
     file = root / (name + Path(sample["source"]).suffix)
     if not file.exists():
         subprocess.run(["curl", "-fsSL", "--max-time", "45", "--retry", "2",
+                        "--user-agent", "JunctionReplay/0.2 (github.com/Aneesh495/junction-replay)",
                         "--max-filesize", str(LIMIT), "-o", file, sample["source"]], check=True)
     raw = read(file, LIMIT)
     require(digest(raw) == sample["sha256"], "source", name + " source changed")
@@ -82,7 +84,7 @@ def privacy(targets, image, detections, dx):
     return rows
 
 
-def measure(name, sample, root):
+def measure(name, sample, root, example=None):
     image = source(name, sample, root)
     h, w = image.shape[:2]
     shifts = [0, 4, 9]
@@ -96,6 +98,18 @@ def measure(name, sample, root):
     public = key.public_key().public_bytes_raw()
     report = verify(data, public, videos)["report"]
     _, frames = unpack(data, public)
+    clip, count = render(data, public, "photo")
+    require(count == len(shifts), "frames", "Missing exported video frames")
+    if example is not None and name == "bus":
+        # Publish a privacy-safe sample even if a distant road user went undetected.
+        config = calibration(image)
+        config["cameras"][0]["privacy"] = "opaque"
+        demonstration, _ = seal(config, videos, None, [], key)
+        checked = verify(demonstration, public, videos)
+        require(checked["report"]["views"]["photo"]["frames"][0]["objects"],
+                "demo", "Expected traffic detections")
+        (example/"privacy.jr").write_bytes(demonstration)
+        (example/"privacy.key").write_bytes(public)
     observations = report["views"]["photo"]["frames"]
     require(len(observations)==len(shifts), "frames", "Incomplete replay")
     boxes = observations[0]["privacy"]["detections"]
@@ -109,6 +123,7 @@ def measure(name, sample, root):
         png = cv2.imdecode(np.frombuffer(frames[frame["id"]], np.uint8), cv2.IMREAD_COLOR)
         masks.append(privacy(sample["privacy"], png, frame["privacy"]["detections"], dx))
     return dict(name=name, raw_sha256=sample["sha256"], media_sha256=digest(videos["photo"]),
+                exported_sha256=digest(clip),
                 frames=len(frames), vehicle_detections=len(vehicles), targets=target_hits,
                 masks=masks, seal_s=round(seconds, 3), verified=True)
 
@@ -126,17 +141,34 @@ def summarize(rows):
                 annotated_pixels=sum(t["pixels"] for t in sensitive))
 
 
-def study(sha, root):
+def study(sha, root, example=None):
     labels = parse(LABELS.read_bytes())
-    rows = [measure(name, sample, root) for name, sample in labels.items()]
+    rows = [measure(name, sample, root, example) for name, sample in labels.items()]
     return dict(source=sha, labels_sha256=digest(LABELS.read_bytes()), models=MODELS,
                 photos=rows, summary=summarize(rows))
+
+
+def verify_study(saved, source, root):
+    """Repeat every input, pixel check and export. Timing is machine dependent."""
+    require(saved["source"] == source, "source", "Wrong revision")
+    actual = study(source, root)
+    def comparable(record):
+        rows = [{k:v for k,v in row.items() if k != "seal_s"} for row in record["photos"]]
+        return canonical(dict(record, photos=rows))
+
+    require(comparable(saved) == comparable(actual), "replay", "Photo study differs")
+    return actual["summary"]
 
 
 def main():
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     with TemporaryDirectory() as tmp:
         root = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(tmp)
+        if sys.argv[1] == "verify":
+            path = Path(sys.argv[2])
+            root = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(tmp)
+            print(verify_study(parse(read(path, LIMIT)), sha, root))
+            return
         result = study(sha, root)
     with Path(sys.argv[1]).open("xb") as stream:
         stream.write(canonical(result))
