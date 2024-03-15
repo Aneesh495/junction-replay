@@ -6,4 +6,7 @@ digraph {
   "Chroma" -> "Hull";
   "Hull" -> "Footprint";
   "Reviewer" -> "Footprint";
+  "Private input" -> "Traffic detector";
+  "Traffic detector" -> "Box proposal";
+  "Box proposal" -> "Reviewer";
 }

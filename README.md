@@ -11,14 +11,25 @@ Use Python 3.13 on macOS or Linux. The public release includes a wheel and match
 ```sh
 python3.13 -m venv .venv
 source .venv/bin/activate
-python -m pip install junction_replay-0.1.0-py3-none-any.whl
+python -m pip install junction_replay-0.2.0-py3-none-any.whl
 junction demo --out sample
 junction serve
 ```
 
 Open the private loopback URL printed by the server. Scrub to 1.6 seconds. Both cameras lose sight of the signal at the crossing. **Camera only** shows unresolved. **With phase log** shows supported red entry. Click a frame ID to see its source. A challenge creates a new case. Press Ctrl-C to stop the studio.
 
-To run from a source checkout, use `make bootstrap demo` and `.venv/bin/junction serve`.
+To run from a source checkout, use `make bootstrap demo` and `.venv/bin/junction serve`. Bootstrap downloads and checks the three pinned models. The wheel bundles the models. Inference runs locally.
+
+## Road users and privacy
+
+New imports default to traffic detection and automatic masks. The studio recognizes cars, trucks, buses, motorcycles and bicycles. It blacks out detected faces and plates, plus whole people and vehicles to cover small identifiers. Review the masked frames before sharing. Select **Hide all pixels** for an opaque dossier when visual privacy matters more than footage.
+
+```sh
+junction ingest camera.json west=west.mp4 --detector traffic --privacy auto
+junction video "$CASE" west masked.mkv
+```
+
+Use the returned case ID for CASE. The silent video export verifies the decoded pixels and millisecond timestamps. The studio also offers an MKV download for each view and a mask correction tool. See the [detector and privacy study](docs/vision.md).
 
 ## Check the evidence
 
@@ -35,7 +46,12 @@ Use an independently authenticated public key for real review. The second comman
 
 ```mermaid
 flowchart LR
-    Video[Authorized video] --> Mask[PTS and pixel masks]
+    Video[Authorized video] --> Manual[PTS and operator masks]
+    Manual --> Model[Local traffic and privacy models]
+    Model --> Mask[Automatic masks]
+    Model --> Proposals[Image boxes]
+    Proposals --> Tracks
+    Manual --> Mask
     Survey[Camera calibration] --> Plane[Ground projection]
     Mask --> Plane
     Mask --> Lamp[Signal crops]
@@ -53,7 +69,7 @@ The CLI and browser share the replay engine. The store keeps the original record
 
 ## Research scope
 
-The automatic detector uses controlled paint colors. For other vehicles, switch to manual mode and mark the projected ground footprint. Fixed and moving masks require operator input. A camera can miss objects, hidden phases and off-axis motion. A possible contact means overlapping measurement envelopes. A phase-to-entry time measures opportunity under stated assumptions.
+The lab detector uses paint colors and calibrated ground footprints. Traffic detections are image boxes. Trace the ground footprint to support speed, lane and entry measurements. A camera can miss objects, hidden phases and off-axis motion. A possible contact means overlapping measurement envelopes. A phase-to-entry time measures opportunity under stated assumptions.
 
 The study covers 240 generated episodes with a separate control ledger. Blind signal intervals and oblique glare produced misses. The speed bounds are wide. See the release for per-episode data and the exact measured revision. Physical scene capture and field validation remain open.
 
@@ -65,6 +81,8 @@ make bootstrap test
 make browser
 make acceptance
 make verify
+make vision
+make verify-vision
 ```
 
 The browser test uses installed Chrome on macOS when available. The full campaign regenerates video and recalculates each event. The release workflow stages a preview from a clean version tag and checks the wheel in a fresh environment.

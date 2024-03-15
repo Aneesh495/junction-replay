@@ -13,10 +13,13 @@ The input is one UTF-8 JSON file with `version: 1` and a `cameras` array. Use on
 | signal | Original pixel rectangle over a vertical red, amber, green stack. Use null for an unavailable lamp. |
 | masks | Fixed list of original pixel rectangles [x, y, width, height] to black out. |
 | frame_masks | Optional mapping from zero-based frame index strings to extra rectangles, for moving sensitive regions. |
-| mode | Optional paint (default) or manual. Manual starts with zero objects. |
+| mode | Traffic for new imports by default. Paint for the controlled lab. Manual starts with zero objects. |
+| privacy | Auto for new imports by default. Opaque hides every pixel. Manual uses operator masks only and is incompatible with traffic. |
 | control_type | Optional signal (default) or stop. All views must describe the same approach. |
 
 Use a shared coordinate system with positive x in the approach direction. The leading edge is maximum x. The stop bar is at x=0. A lane centered on y=0 is flagged for review under the fictional lab convention. The footprint is a ground projection. A roof contour in a pitched image usually needs a height correction before it can represent a ground footprint.
+
+A v1 dossier without explicit profiles retains the original paint and manual-mask behavior. The CLI and studio write the choices into new imports. The supplied demo explicitly selects paint and manual masks. Traffic reports include each model digest, frame detections and derived masks. Image rectangles are measured in source pixels. Their dewarped outlines remain proposals until a reviewer supplies ground footprints.
 
 ## Clock and phase records
 
@@ -39,5 +42,7 @@ A challenge records a reason against the selected frame. A signal correction cha
 ```json
 {"kind":"add","label":"vehicle1","frame":"west:16","polygon":[[245,153],[342,153],[342,189],[245,189]],"reason":"Ground footprint traced from visible road marks"}
 ```
+
+To add a blackout, use the two-corner mask tool or submit `{"kind":"mask","frame":"west:16","rect":[300,150,50,50],"reason":"Missed private region"}`. This creates a new case, adds a sensor-space mask and reruns analysis from the original private source. Earlier exports still contain their previous pixels.
 
 Reference strings are camera name plus frame index, or log plus row index. Track IDs are camera-local. An entry's bracket names the ordered vehicle observations used for its geometry. Its refs include those observations and any additional signal evidence. Each report includes status flags, calibration, rules, log, views, paired frames, review and events. The archive signs the canonical JSON including the SHA-256 inventory of every redacted PNG, the source video digests and review actions. Trust the verification key through an independent channel.

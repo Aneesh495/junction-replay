@@ -3,8 +3,11 @@ digraph {
   node [shape=box, style="filled,rounded", color="#236455", fillcolor="#e0f5ed", fontname="Helvetica", fontsize=12, margin=0.14];
   edge [color="#557884", arrowsize=0.7];
   "Video" -> "Decode";
-  "Decode" -> "Mask";
-  "Mask" -> "Detector";
+  "Decode" -> "Operator masks";
+  "Operator masks" -> "Local models";
+  "Local models" -> "Mask";
+  "Operator masks" -> "Mask";
+  "Mask" -> "Lamp reader";
   "Mask" -> "Redacted PNG";
   "Video" -> "Private store";
 }
