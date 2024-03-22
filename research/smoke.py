@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import hashlib
 import json
+import zipfile
 
 
 def main():
@@ -20,6 +21,13 @@ def main():
     evidence=json.loads((dist/"evidence.json").read_text())
     assert evidence["source"]==source
     assert json.loads((dist/"study.json").read_text())["source"]==source
+    vision=json.loads((dist/"vision.json").read_text())
+    assert vision["source"]==source and len(vision["photos"])==7
+    wheel=next(dist.glob("*.whl"))
+    with zipfile.ZipFile(wheel) as package:
+        for key,spec in vision["models"].items():
+            data=package.read("junction/models/"+key+".onnx")
+            assert hashlib.sha256(data).hexdigest()==spec["sha256"]
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)
         subprocess.run([sys.executable,"-m","venv",tmp],check=True)
@@ -30,6 +38,13 @@ def main():
             checked=subprocess.check_output([junction,"verify",dist/(label+".jr"),"--key",dist/"public.key",
                                                "--raw","west="+str(dist/"west.mkv"),"east="+str(dist/"east.mkv")],cwd=tmp)
             assert json.loads(checked)["raw"]
+        opaque=json.loads(subprocess.check_output([junction,"verify",dist/"privacy.jr",
+                                                    "--key",dist/"privacy.key"],cwd=tmp))
+        assert opaque["frames"]==3
+        scan = subprocess.check_output([exe,"-c",
+            "import numpy as np;from junction.vision import scan;print(scan(np.zeros((96,128,3),np.uint8)))"],
+            cwd=tmp)
+        assert scan.strip()==b"[]"
         result=json.loads(subprocess.check_output([junction,"demo"],cwd=tmp))
         for label,status in [("camera","unresolved"),("log","supported")]:
             assert [e["red_entry"] for e in result[label]["entries"]]==[status,status]

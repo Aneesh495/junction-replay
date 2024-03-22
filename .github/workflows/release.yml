@@ -1,7 +1,7 @@
 name: Stage preview
 on:
   push:
-    tags: ['v0.1.0-preview.3']
+    tags: ['v0.2.0-preview.1']
 permissions:
   contents: read
 jobs:
@@ -41,4 +41,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --prerelease --title "Junction Replay Preview 3" --notes-file RELEASE.md *
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --prerelease --title "Junction Replay 0.2 Preview 1" --notes-file RELEASE.md *
