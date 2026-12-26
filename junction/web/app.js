@@ -17,7 +17,7 @@ const button = (label, action) => {
   return b;
 };
 let report, current, alternative, original, cameraOnly, selected, active, clock, timer;
-let start, end, views, generation = 0, points = [];
+let start, end, views, stopBars, generation = 0, points = [];
 const cache = new Map();
 
 async function api(path, body) {
@@ -86,10 +86,19 @@ function drawViews(){
     const label = card.querySelector(".bar span");
     label.textContent = frame.id+"  ·  "+seconds(midpoint(frame.time))+" s  ·  "+frame.color;
     label.className = frame.color;
+    const age = Math.abs(midpoint(frame.time)-clock);
+    if(age + (frame.time[1]-frame.time[0])/2 > report.rule.max_gap_s){
+      label.textContent = "No aligned frame";
+      label.className = "unknown";
+      canvas.width = canvas.width;
+      card.classList.remove("evidence");
+      return;
+    }
     for(const obj of frame.objects){
       const speed = report.events.find(e=>e.kind==="speed" && e.track===obj.track && e.refs[1]===frame.id);
       const row = el("div");
-      row.title=obj.reviewer ? "Reviewer annotation" : "Shape match "+Math.round(obj.confidence*100)+"%";
+      row.title=(obj.reviewer ? "Reviewer annotation" : "Shape match "+Math.round(obj.confidence*100)+"%")+
+        " · Front "+range(obj.front)+" m";
       row.append(el("span",obj.track),el("span",speed ? range(speed.mps)+" m/s" : "Unknown speed","mono"));
       $("measurements").append(row);
     }
@@ -100,13 +109,27 @@ function drawViews(){
       canvas.height=picture.height;
       const ctx=canvas.getContext("2d");
       ctx.drawImage(picture,0,0);
-      if($("overlay").checked) frame.objects.forEach(obj=>outline(ctx,obj));
+      if($("overlay").checked){
+        const [a,b] = stopBars[frame.id.split(":")[0]];
+        ctx.save();
+        ctx.strokeStyle = "#ffca75";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7,4]);
+        ctx.beginPath();
+        ctx.moveTo(...a);
+        ctx.lineTo(...b);
+        ctx.stroke();
+        ctx.restore();
+        frame.objects.forEach(obj=>outline(ctx,obj));
+      }
+      card.classList.toggle("evidence",!!selected?.refs.includes(frame.id));
     }catch(e){$("status").textContent = e.message;}
   });
 }
 function showFinding(event){
   selected = event;
   const verdict = $("verdict");
+  $("eventType").textContent = event?.kind==="entry" || !event ? "ENTRY REVIEW" : "EVENT REVIEW";
   const colors = {supported:"Red entry supported",unresolved:"Unresolved",cleared:"Red entry cleared",inapplicable:"Stop control"};
   verdict.textContent = event ? colors[event.red_entry] : "No bracketed crossing";
   verdict.className = event?.red_entry || "";
@@ -122,6 +145,11 @@ function showFinding(event){
   };
   $("explain").textContent=event ? explanations[event.source]+(event.conflict?" Camera and log disagree.":"") : "Review the observed frames.";
   if(!event) return;
+  if(event.kind!=="entry"){
+    verdict.textContent = event.kind.replaceAll("_"," ");
+    verdict.className = "";
+    $("explain").textContent = describe(event);
+  }
   for(const ref of event.refs){
     if(ref.startsWith("log:")){
       const phase = report.log.phases[Number(ref.split(":")[1])];
@@ -161,19 +189,22 @@ function timeline(){
   if(report.log) rail("Log",report.log.phases.map(p=>({time:[p.start,p.end],color:p.color})));
   rail("Entry",report.events.filter(e=>e.kind==="entry"));
 }
+function describe(e){
+  return e.red_entry || e.status || e.color || (e.mps && range(e.mps)+" m/s") ||
+    (e.degrees && range(e.degrees)+"°") || (e.lanes && "Lane "+e.lanes.join(", ")) ||
+    (e.seconds && range(e.seconds)+" s") || e.after || e.tracks?.join(" + ") || e.track || "";
+}
 function list(){
   $("list").replaceChildren();
   for(const e of report.events){
     if($("filter").value!=="all" && e.kind!==$("filter").value) continue;
     const row=button("",()=>{
       pause();
+      showFinding(e);
       selectTime(midpoint(e.time));
-      if(e.kind==="entry") showFinding(e);
     });
     row.className="row";
-    const desc=e.red_entry || e.status || e.color || (e.mps && range(e.mps)+" m/s") ||
-      (e.degrees && range(e.degrees)+"°") || (e.lanes && "Lane "+e.lanes.join(", ")) ||
-      (e.seconds && range(e.seconds)+" s") || e.after || "";
+    const desc=describe(e);
     row.append(el("time",range(e.time)),el("span",e.kind.replaceAll("_"," ")),
       el("span",e.track || e.tracks?.join(" + ") || e.refs[0]),el("span",desc,e.red_entry));
     $("list").append(row);
@@ -184,6 +215,7 @@ async function openCase(id){
   const payload=await (await api("/case/"+id)).json();
   current=id;
   report=payload.report;
+  stopBars=payload.stop_bars;
   views=report.config.cameras.map(c=>report.views[c.name]);
   $("caseID").title=id;
   $("label").textContent=(original ? "GENERATED SCENE" : "LOCAL CASE")+"  /  "+report.rule.id;
