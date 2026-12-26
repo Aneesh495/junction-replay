@@ -21,7 +21,7 @@ def run(browser, server, root):
     verdict = page.locator("#verdict")
     expect(verdict).to_have_text("Unresolved")
     expect(page.locator("#views canvas")).to_have_count(2)
-    page.wait_for_function("document.querySelector('canvas').width===640")
+    expect(page.locator("#views canvas").first).to_have_attribute("width", "640")
     if len(sys.argv) > 1:
         page.screenshot(path=sys.argv[1], full_page=True)
     page.locator("#filter").select_option("speed")
@@ -42,7 +42,7 @@ def run(browser, server, root):
     before = page.locator("#caseID").inner_text()
     page.locator("#edit .solid").click()
     expect(page.locator("#caseID")).not_to_have_text(before)
-    with page.expect_download() as download:
+    with page.expect_download(predicate=lambda item: item.suggested_filename == "review.jr") as download:
         page.locator("#download").click()
     data = Path(download.value.path()).read_bytes()
     result = verify(data, server.store.public)
@@ -57,11 +57,11 @@ def run(browser, server, root):
     before = page.locator("#caseID").inner_text()
     page.locator("#edit .solid").click()
     expect(page.locator("#caseID")).not_to_have_text(before)
-    with page.expect_download() as download:
+    with page.expect_download(predicate=lambda item: item.suggested_filename == "review.jr") as download:
         page.locator("#download").click()
     result = verify(Path(download.value.path()).read_bytes(), server.store.public)
     assert result["review"][-1]["kind"] == "mask"
-    with page.expect_download() as clip:
+    with page.expect_download(predicate=lambda item: item.suggested_filename == "west.mkv") as clip:
         page.locator("#clips button").first.click()
     from junction.media import decode
     movie = Path(clip.value.path()).read_bytes()
