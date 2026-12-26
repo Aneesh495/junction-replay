@@ -23,6 +23,15 @@ def test_paired_demo(recording):
         assert second["red_entry"] == "supported"
 
 
+def test_incompatible_controls(recording):
+    config, videos, log = recording
+    stop = dict(config["cameras"][0], control_type="stop", signal=None)
+    with pytest.raises(JunctionError, match="same approach"):
+        analyze(dict(version=1, cameras=[stop, config["cameras"][1]]), videos)
+    with pytest.raises(JunctionError, match="phase log"):
+        analyze(dict(version=1, cameras=[stop]), {"west": videos["west"]}, log)
+
+
 def test_unreadable(recording):
     config, videos, log = recording
     with pytest.raises(JunctionError, match="Unreadable"):

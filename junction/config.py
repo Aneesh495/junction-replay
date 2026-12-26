@@ -53,6 +53,7 @@ def validate(config, log=None):
     require(type(config["version"]) is int and config["version"] == 1 and
             isinstance(cameras, list) and 1 <= len(cameras) <= 4, "version", "Expected v1 and 1 to 4 cameras")
     names = set()
+    controls = set()
     for c in cameras:
         fields(c, ["name", "size", "intrinsics", "distortion", "control", "offset_s",
                    "clock_error_s", "pixel_error", "survey_m", "masks", "signal"], ["mode", "control_type", "frame_masks"])
@@ -61,7 +62,10 @@ def validate(config, log=None):
                 and name not in names, "camera", "Invalid or duplicate camera name")
         names.add(name)
         require(c.get("mode", "paint") in ("paint", "manual"), "mode", "Expected paint or manual")
-        require(c.get("control_type", "signal") in ("signal", "stop"), "control", "Unknown control type")
+        control = c.get("control_type", "signal")
+        require(control in ("signal", "stop"), "control", "Unknown control type")
+        controls.add(control)
+        require(len(controls) == 1, "control", "All views must describe the same approach")
         vector(c["size"], 2, 64, 1920)
         require(all(type(v) is int for v in c["size"]), "size", "Expected integer dimensions")
         vector(c["distortion"], 5, -.5, .5)
@@ -96,6 +100,7 @@ def validate(config, log=None):
             for mask in masks:
                 rect(mask, c["size"])
     if log is not None:
+        require("stop" not in controls, "control", "A stop approach cannot use a phase log")
         fields(log, ["version", "synchronized", "error_s", "phases"])
         require(type(log["version"]) is int and log["version"] == 1 and
                 type(log["synchronized"]) is bool, "log", "Expected v1 and synchronization status")
