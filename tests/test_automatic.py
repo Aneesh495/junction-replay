@@ -10,18 +10,30 @@ from junction.media import encode
 from junction.scene import View
 
 
-def fixture(monkeypatch, privacy="auto"):
+def fixture(monkeypatch, privacy="auto", mode="manual"):
     camera = View(scale=1).camera
-    camera.update(privacy=privacy, mode="manual", masks=[[0, 0, 8, 8]])
+    camera.update(privacy=privacy, mode=mode, masks=[[0, 0, 8, 8]])
     images = [(ms, np.full((192, 320, 3), 150, np.uint8)) for ms in (0, 110, 420)]
     video = {"west": encode(images)}
     candidates = iter([[dict(kind="face", score=.92, rect=[30, 30, 20, 30]),
                         dict(kind="plate", score=.8, rect=[140, 120, 36, 12])], [], []])
+    if mode == "traffic":
+        candidates = iter([[dict(kind="truck", score=.85, rect=[80, 60, 48, 42]),
+                            dict(kind="bus", score=.78, rect=[90, 60, 48, 42])]]*3)
     monkeypatch.setattr("junction.privacy.scan", lambda image: next(candidates))
     key = Ed25519PrivateKey.generate()
     data, _ = seal(dict(version=1, cameras=[camera]), video, None, [], key)
     public = key.public_key().public_bytes_raw()
     return key, public, data
+
+
+def test_proposals_do_not_assert_motions(monkeypatch):
+    _, public, data = fixture(monkeypatch, mode="traffic")
+    report = verify(data, public)["report"]
+    objects = report["views"]["west"]["frames"][0]["objects"]
+    assert [o["vehicle_class"] for o in objects] == ["truck", "bus"]
+    assert not any(o["reliable"] for o in objects)
+    assert not any(e["kind"] in ("speed", "lane", "possible_contact") for e in report["events"])
 
 
 def test_neighbor_mask_and_gap(monkeypatch):

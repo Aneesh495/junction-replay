@@ -21,7 +21,8 @@ def contact_events(frames):
     """A footprint intersection is only a possible contact, even in two views."""
     for frame in frames:
         for a, b in combinations(frame["objects"], 2):
-            if not a["inside"] or not b["inside"]:
+            if not a["inside"] or not b["inside"] or any(
+                    obj.get("source") == "image_box" for obj in (a, b)):
                 continue
             if any(a[end][1] < b[start][0] or b[end][1] < a[start][0]
                    for start, end in (("back", "front"), ("left", "right"))):

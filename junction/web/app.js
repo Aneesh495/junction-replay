@@ -97,9 +97,11 @@ function drawViews(){
     for(const obj of frame.objects){
       const speed = report.events.find(e=>e.kind==="speed" && e.track===obj.track && e.refs[1]===frame.id);
       const row = el("div");
-      row.title=(obj.reviewer ? "Reviewer annotation" : "Shape match "+Math.round(obj.confidence*100)+"%")+
-        " · Front "+range(obj.front)+" m";
-      row.append(el("span",obj.track),el("span",speed ? range(speed.mps)+" m/s" : "Unknown speed","mono"));
+      const basis = obj.vehicle_class ? "Image box "+Math.round(obj.confidence*100)+"%" :
+        obj.reviewer ? "Reviewer annotation" : "Shape match "+Math.round(obj.confidence*100)+"%";
+      row.title = obj.vehicle_class ? basis : basis+" · Front "+range(obj.front)+" m";
+      const metric = obj.vehicle_class ? "Image box" : speed ? range(speed.mps)+" m/s" : "Unknown speed";
+      row.append(el("span",obj.track),el("span",metric,"mono"));
       $("measurements").append(row);
     }
     try{

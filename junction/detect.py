@@ -5,6 +5,7 @@ import numpy as np
 from .geometry import Ground
 from .interval import Span
 from .signal import lamp
+from .vision import VEHICLES
 
 
 def components(image):
@@ -34,6 +35,20 @@ def observe(ground, paint, polygon):
                 confidence=float(max(0., 1 - abs(length-4)/4 - abs(width-1.8)/1.8)), reliable=inside and plausible)
 
 
+def road_users(ground, detections):
+    """A projected image box supplies a proposal, never a measured ground footprint."""
+    for item in detections:
+        if item["kind"] not in VEHICLES:
+            continue
+        x, y, w, h = item["rect"]
+        corners = [[x, y], [x+w-1, y], [x+w-1, y+h-1], [x, y+h-1]]
+        polygon = np.round(ground.undistort(corners), 4)
+        obj = observe(ground, item["kind"], polygon)
+        obj.update(confidence=item["score"], reliable=False, vehicle_class=item["kind"],
+                   source="image_box", image_rect=item["rect"])
+        yield obj
+
+
 def inspect(camera, ground, index, pts, base, time, image, privacy=None):
     # Callers provide pixels with both operator and automatic masks applied.
     color = lamp(image, camera["signal"]) if camera["signal"] else "unknown"
@@ -41,6 +56,8 @@ def inspect(camera, ground, index, pts, base, time, image, privacy=None):
     objects = []
     if camera.get("mode", "paint") == "paint":
         objects = [observe(ground, paint, path) for paint, path in components(dewarped)]
+    if camera.get("mode") == "traffic":
+        objects = list(road_users(ground, privacy["detections"]))
     name = camera["name"]
     frame = dict(id=f"{name}:{index}", index=index, pts=pts, base=base,
                  time=Span.around(time+camera["offset_s"], camera["clock_error_s"]).pair(),
