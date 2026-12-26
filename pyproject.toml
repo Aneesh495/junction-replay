@@ -20,4 +20,4 @@ packages = ["junction"]
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-junction = ["web/*.css", "web/*.html", "web/*.js"]
+junction = ["web/*.css", "web/*.html", "web/*.js", "models.json", "models/*.onnx", "models/*.txt"]
