@@ -84,6 +84,7 @@
     <label>Action<select id="kind">
       <option value="challenge">Record a challenge</option>
       <option value="signal">Correct signal</option>
+      <option value="mask">Black out a region</option>
       <option value="remove">Remove object</option>
       <option value="replace">Replace footprint</option>
       <option value="add">Add footprint</option>
@@ -91,7 +92,7 @@
     <label id="lamp">Signal<select id="color"><option>unknown</option><option>red</option><option>amber</option><option>green</option></select></label>
     <label id="object">Object<select id="target"></select></label>
     <div id="draw"><label>Label<input id="objectName" pattern="[a-zA-Z0-9_]+" maxlength="20" value="reviewed"></label>
-      <p>Click four corners around the ground footprint in order. Click again to restart.</p>
+      <p id="instructions">Click four corners around the ground footprint in order. Click again to restart.</p>
       <canvas id="footprint"></canvas>
     </div>
     <label>Reason<textarea id="reason" required maxlength="500"></textarea></label>

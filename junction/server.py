@@ -99,6 +99,9 @@ class Handler(BaseHTTPRequestHandler):
                     span = 2 * rule["lane_half_m"]
                     lines[camera["name"]] = Ground(camera).project([(x, -span), (x, span)]).tolist()
                 self.send(canonical(dict(payload, stop_bars=lines)))
+            elif route == "masked" and tail and tail[0] in images:
+                # A mask correction is drawn in original sensor coordinates.
+                self.send(images[tail[0]], "image/png")
             elif route == "frame" and tail and tail[0] in images:
                 data = images[tail[0]]
                 name = tail[0].split(":")[0]

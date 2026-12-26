@@ -4,10 +4,28 @@ import re
 import cv2
 import numpy as np
 
-from .config import fields, vector
+from .config import fields, vector, rect
 from .detect import observe
 from .errors import require
 from .geometry import Ground
+
+
+def add_masks(config, batch):
+    """Add corrections to the input mask plan before detection or dewarping."""
+    cameras = {c["name"]: c for c in config["cameras"]}
+    for action in batch:
+        if not isinstance(action, dict) or action.get("kind") != "mask":
+            continue
+        fields(action, ["frame", "kind", "reason", "rect"])
+        ref = action["frame"]
+        require(isinstance(ref, str) and ":" in ref, "review", "Expected camera:index")
+        name, index = ref.split(":", 1)
+        require(name in cameras, "review", "Unknown camera")
+        camera = cameras[name]
+        rect(action["rect"], camera["size"])
+        masks = camera.setdefault("frame_masks", {}).setdefault(index, [])
+        if action["rect"] not in masks:
+            masks.append(action["rect"])
 
 
 def apply(config, views, actions):
@@ -15,13 +33,19 @@ def apply(config, views, actions):
     cameras = {c["name"]: c for c in config["cameras"]}
     frames = {f["id"]: f for v in views.values() for f in v["frames"]}
     for action in actions:
-        fields(action, ["frame", "reason", "kind"], ["polygon", "object", "label", "color"])
+        fields(action, ["frame", "reason", "kind"], ["polygon", "object", "label", "color", "rect"])
         ref, kind = action["frame"], action["kind"]
         require(isinstance(ref, str) and ref in frames, "review", "Unknown frame")
         reason = action["reason"]
         require(isinstance(reason, str) and 1 <= len(reason.strip()) <= 500,
                 "review", "A short reason is required")
         frame = frames[ref]
+        if kind == "mask":
+            fields(action, ["frame", "reason", "kind", "rect"])
+            name, index = ref.split(":")
+            masks = cameras[name].get("frame_masks", {}).get(index, [])
+            require(action["rect"] in masks, "privacy", "Unapplied correction")
+            continue
         if kind == "challenge":
             fields(action, ["frame", "reason", "kind"])
             continue
