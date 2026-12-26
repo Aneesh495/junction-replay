@@ -103,6 +103,8 @@ def ticks(duration=3000):
 
 def demo():
     views = [View(), View("east", angle=-.32, lens=.045, offset=.04)]
+    for view in views:
+        view.camera.update(mode="paint", privacy="manual")
     log = dict(version=1, synchronized=True, error_s=.015,
                phases=[dict(start=-.1, end=1.2, color="green"),
                        dict(start=1.2, end=4, color="red")])

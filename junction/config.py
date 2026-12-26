@@ -47,6 +47,19 @@ def rect(value, size):
             x+w <= size[0] and y+h <= size[1], "rectangle", "Region outside image")
 
 
+def for_import(config, log=None, detector=None, privacy=None):
+    """Set new recording defaults without changing the interpretation of old dossiers."""
+    validate(config, log)
+    cameras = []
+    for cam in config["cameras"]:
+        mode = detector or cam.get("mode", "traffic")
+        protection = privacy or cam.get("privacy", "auto")
+        cameras.append(dict(cam, mode=mode, privacy=protection))
+    result = dict(config, cameras=cameras)
+    validate(result, log)
+    return result
+
+
 def validate(config, log=None):
     fields(config, ["version", "cameras"])
     cameras = config["cameras"]

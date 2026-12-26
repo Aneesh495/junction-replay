@@ -11,7 +11,7 @@ import numpy as np
 
 from .geometry import Ground
 from .codec import canonical
-from .config import fields, parse, validate
+from .config import fields, parse, for_import
 from .errors import JunctionError, require
 from .evidence import unpack
 from .scene import demo
@@ -127,12 +127,13 @@ class Handler(BaseHTTPRequestHandler):
                 fields(body, ["case", "action"])
                 result = dict(case=store.revise(body["case"], body["action"]))
             elif self.path == "/ingest":
-                fields(body, ["config", "log", "videos"])
-                names = validate(body["config"], body["log"])
+                fields(body, ["config", "log", "videos"], ["detector", "privacy"])
+                config = for_import(body["config"], body["log"], body.get("detector"), body.get("privacy"))
+                names = {cam["name"] for cam in config["cameras"]}
                 require(isinstance(body["videos"], dict) and names == body["videos"].keys(),
                         "media", "Select one matching video per camera")
                 videos = {n: base64.b64decode(v, validate=True) for n, v in body["videos"].items()}
-                result = dict(case=store.ingest(body["config"], videos, body["log"]))
+                result = dict(case=store.ingest(config, videos, body["log"]))
             else:
                 raise JunctionError("path", "Unknown route")
             self.send(canonical(result))
