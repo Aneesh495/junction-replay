@@ -4,6 +4,15 @@ import pytest
 from junction.errors import JunctionError
 from junction.geometry import Ground
 from junction.interval import Span, crossing
+from junction.scene import View
+
+
+def test_generated_oblique_survey_has_fixed_precision():
+    view = View(scale=1, angle=-.28, lens=.05)
+    points = view.camera["control"]
+    assert points[0] == [42.877382950, 83.177598788, -10, -5]
+    assert all(round(n, 9) == n for point in points for n in point)
+    assert Ground(view.camera).rms < .001
 
 
 def test_crossing_bounds():

@@ -27,6 +27,9 @@ class View:
             markers = cv2.projectPoints(uv, np.zeros(3), np.zeros(3), self.k, self.d)[0][:, 0]
             pixels = np.indices((self.h, self.w), dtype=np.float32)[::-1].transpose(1, 2, 0)
             self.warp = cv2.undistortPoints(pixels.copy().reshape(-1, 2), self.k, self.d, P=self.k).reshape(pixels.shape)
+        # Survey inputs are measured pixels. Store a fixed precision so platform
+        # differences in the projection library do not change the input record.
+        markers = np.round(markers, 9)
         self.camera = dict(name=name, size=[self.w, self.h], intrinsics=self.k.tolist(),
                            distortion=self.d.tolist(), signal=self.crop, offset_s=offset,
                            clock_error_s=.004, pixel_error=1.5, survey_m=.015,
