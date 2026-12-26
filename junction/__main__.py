@@ -32,6 +32,10 @@ def command_line():
             sub.add_argument("output")
         if name == "review":
             sub.add_argument("action", help="JSON action or ordered list of actions")
+    clip = commands.add_parser("video", help="Export one masked camera to a silent MKV")
+    clip.add_argument("case")
+    clip.add_argument("camera")
+    clip.add_argument("output")
     key = commands.add_parser("key")
     key.add_argument("output")
     check = commands.add_parser("verify")
@@ -100,6 +104,9 @@ def dispatch(args):
         data, payload = store.load(args.case)
         write_private(args.output, data)
         return dict(sha256=digest(data), frames=len(payload["images"]))
+    if args.command == "video":
+        from .redacted import export
+        return export(store, args.case, args.camera, args.output)
     if args.command == "serve":
         from .server import serve
         serve(store, args.port)
