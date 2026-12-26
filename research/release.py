@@ -14,6 +14,8 @@ from .verify import check
 from .ambiguity import check_ambiguity
 from .scale import measure
 from .paired import paired
+from .vision_study import study as vision_study, verify_study
+from junction.weights import MODELS, model
 
 
 def git(*args):
@@ -24,7 +26,7 @@ def build():
     source = git("rev-parse","HEAD").decode().strip()
     require(not git("status","--porcelain"), "source", "Build a clean commit")
     require(os.getenv("GITHUB_SHA",source)==source, "source", "Wrong checkout")
-    require(not os.getenv("GITHUB_REF_NAME") or os.getenv("GITHUB_REF_NAME")=="v"+__version__+"-preview.3",
+    require(not os.getenv("GITHUB_REF_NAME") or os.getenv("GITHUB_REF_NAME")=="v"+__version__+"-preview.1",
             "version","Wrong tag")
     dist=Path("dist")
     dist.mkdir()
@@ -32,6 +34,8 @@ def build():
     inputs={name:digest(read(name,4_000_000)) for name in files}
     require(all(git("show",source+":"+name)==Path(name).read_bytes() for name in files),
             "source","Working tree differs from Git")
+    for name in MODELS:
+        model(name)
     subprocess.run([sys.executable,"-m","pip","wheel","--no-build-isolation","--no-deps",
                     "--no-cache-dir","--wheel-dir",str(dist),"."],check=True)
     source_zip=git("archive","--format=zip","--prefix=junction-replay/",source)
@@ -43,6 +47,11 @@ def build():
         for f in sample.iterdir():
             (dist/f.name).write_bytes(f.read_bytes())
         require(not (dist/"signing.key").exists(),"privacy","Private key in staging")
+        photos = root/"photos"
+        photos.mkdir()
+        vision = vision_study(source, photos, dist)
+        verify_study(vision, source, photos)
+        (dist/"vision.json").write_bytes(canonical(vision))
     study=campaign(source)
     check(study,source)
     (dist/"study.json").write_bytes(canonical(study))
@@ -52,18 +61,21 @@ def build():
     (dist/"evidence.json").write_bytes(canonical(evidence))
     summary=study["summary"]["all"]
     m=summary["micro"]
-    notes=f"""# Junction Replay Preview 3
+    v = vision["summary"]
+    notes=f"""# Junction Replay 0.2 Preview 1
 
 Source `{source}`
 
-Earlier drafts exposed CPU-dependent rounding and a verifier that mixed signal references with the crossing bracket. This build fixes both issues. It validates each of the 240 synthetic episodes through signed export and raw replay.
+The wheel bundles three offline models. New recording imports detect cars, buses, trucks, motorcycles and bicycles. Automatic masks cover detected faces, plates, people and vehicles. Inspect all frames before sharing. Opaque mode hides every pixel. The browser and CLI export verified silent MKV files.
 
-Generated laboratory scenes only. The two supplied MKV files have no real people or plates.
+Across {v['photos']} public photos and {v['generated_frames']} generated pan frames, the detector matched {v['matched']} of {v['vehicles']} marked vehicles. Dedicated face and plate detections matched {v['direct']} of {v['privacy_instances']} marked regions. The final masks fully covered {v['fully_masked']} of those regions. See `vision.json` for per-image evidence. The included `privacy.jr` is fully opaque and uses `privacy.key`.
+
+The two supplied MKV files are generated lab scenes.
 The same {demo['frames']} frames yield unresolved red entry without the synchronized log and supported red entry with it.
 
 The {summary['episodes']} generated episodes yielded micro-F1 {m['f1']:.3f}, {m['fp']} false alarms and {m['fn']} misses. Mean speed interval width was {summary['calibration']['speed']['mean_width']:.2f} m/s.
 
-Open gates include controlled physical capture, independent field assessment, broader detector coverage and the flagship source and history floors. The rules are fictional.
+Open gates include physical capture, field validation, privacy coverage under difficult conditions and the flagship source and history floors. The rules are fictional. Image boxes need measured ground annotations before they can support motion claims.
 
 See the source archive for the operator guide and `study.json` for every trial. Pin the public key from this release separately before checking a dossier.
 """
