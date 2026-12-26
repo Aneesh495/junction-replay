@@ -4,7 +4,7 @@
 
 Use only recordings and logs you are authorized to handle. Keep the store in a private directory on a protected volume. An operator who can read the signing key can issue new dossiers. Back up the key separately. The loopback server prints a private URL. Keep it out of shared terminals and screenshots.
 
-Survey the plane, verify dimensions, confirm the upstream direction and check a known time reference. Mark faces and plates using fixed rectangles and per-frame masks in original coordinates. The masks replace pixels before any detection or public storage. Review every export for remaining identifiers, including descriptions and log content. The studio has no automatic face or plate detector. Treat raw video, case directories and signing keys as private.
+Survey the plane, verify dimensions, confirm the upstream direction and check a known time reference. New imports apply automatic masks unless the calibration or an explicit override chooses another profile. Add fixed and per-frame rectangles in original coordinates for known sensitive regions. Those masks apply before inference. Review every export for remaining identifiers, including descriptions and log content. Treat raw video, case directories and signing keys as private.
 
 ## Import and inspect
 
@@ -14,6 +14,7 @@ junction --store private inspect "$CASE"
 junction --store private review "$CASE" action.json
 junction --store private key trusted.key
 junction --store private export "$CASE" shared.jr
+junction --store private video "$CASE" west shared.mkv
 junction verify shared.jr --key trusted.key
 ```
 
