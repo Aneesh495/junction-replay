@@ -61,6 +61,15 @@ def run(browser, server, root):
         page.locator("#download").click()
     result = verify(Path(download.value.path()).read_bytes(), server.store.public)
     assert result["review"][-1]["kind"] == "mask"
+    with page.expect_download() as clip:
+        page.locator("#clips button").first.click()
+    from junction.media import decode
+    movie = Path(clip.value.path()).read_bytes()
+    frames = list(decode(movie, [640, 384]))
+    mask = result["review"][-1]
+    x,y,w,h = mask["rect"]
+    image = frames[int(mask["frame"].split(":")[1])][-1]
+    assert not image[y:y+h,x:x+w].any()
     out = root/"inputs"
     sample(server.store, out)
     page.locator("#import").click()
