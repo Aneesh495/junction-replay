@@ -16,6 +16,8 @@ Missing views, clock drift, reflections, camera motion, glare beyond the simulat
 
 The first release candidate produced identical video bytes, reference annotations and decisions on Linux and macOS. Small CPU-dependent differences in the inferred geometry caused strict replay to reject the Linux dossier on macOS. The current version rounds the lower and upper spatial bounds outward to a nanometre grid with a small guard band. It records residuals and headings to nine decimal places. These digits serve reproducibility and give no guarantee of physical accuracy. The verifier still compares entire reports exactly.
 
+The second candidate passed paired replay on both platforms. The 120 oblique reports still had different hashes despite identical measurements, truth, video and event labels. The renderer now stores generated marker pixels at nine decimal places before fitting. Imported survey values retain the original input precision. The clear-light test also exposed extra signal references in the vehicle bracket. Each entry now carries a dedicated bracket and a combined reference list.
+
 ## References
 
 The fictional rules are pinned in junction/rules.py. The following references informed data representation and scope.

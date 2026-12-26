@@ -24,7 +24,7 @@ def build():
     source = git("rev-parse","HEAD").decode().strip()
     require(not git("status","--porcelain"), "source", "Build a clean commit")
     require(os.getenv("GITHUB_SHA",source)==source, "source", "Wrong checkout")
-    require(not os.getenv("GITHUB_REF_NAME") or os.getenv("GITHUB_REF_NAME")=="v"+__version__+"-preview.2",
+    require(not os.getenv("GITHUB_REF_NAME") or os.getenv("GITHUB_REF_NAME")=="v"+__version__+"-preview.3",
             "version","Wrong tag")
     dist=Path("dist")
     dist.mkdir()
@@ -52,11 +52,11 @@ def build():
     (dist/"evidence.json").write_bytes(canonical(evidence))
     summary=study["summary"]["all"]
     m=summary["micro"]
-    notes=f"""# Junction Replay Preview 2
+    notes=f"""# Junction Replay Preview 3
 
 Source `{source}`
 
-Cross-platform replay uses outward-rounded ground bounds. The initial draft failed a macOS replay of the Linux-generated measurements and stayed unpublished.
+Earlier drafts exposed CPU-dependent rounding and a verifier that mixed signal references with the crossing bracket. This build fixes both issues. It validates each of the 240 synthetic episodes through signed export and raw replay.
 
 Generated laboratory scenes only. The two supplied MKV files have no real people or plates.
 The same {demo['frames']} frames yield unresolved red entry without the synchronized log and supported red entry with it.
