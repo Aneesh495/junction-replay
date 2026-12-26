@@ -30,7 +30,7 @@ These fictional definitions apply to one straight approach. Stop control require
 
 ## Review
 
-A challenge records a reason against the selected frame. A signal correction changes the observation and preserves the action. Object actions use dewarped coordinates. Replace and remove require a zero-based object index. Add and replace require a label and a convex polygon. Example actions follow.
+A challenge records a reason against the selected frame. A signal correction changes the observation and preserves the action. Object actions use dewarped coordinates. Replace and remove require a zero-based object index. Add and replace require a label and a convex polygon. The CLI accepts an action or an ordered array of actions. An invalid action rejects the entire revision. Keep the same label on consecutive manual measurements to associate a vehicle. A case accepts up to 256 actions. Example actions follow.
 
 ```json
 {"kind":"signal","color":"unknown","frame":"west:16","reason":"Lamp obscured"}

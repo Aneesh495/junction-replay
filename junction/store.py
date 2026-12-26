@@ -73,7 +73,10 @@ class Store:
 
     def ingest(self, config, videos, log=None, actions=None):
         validate(config, log)
-        data, payload = seal(config, videos, log, actions or [], self.key)
+        actions = [] if actions is None else actions
+        require(isinstance(actions, list) and len(actions) <= 256, "review", "Expected up to 256 actions")
+        data, payload = seal(config, videos, log, actions, self.key)
+        verify(data, self.public)
         case = digest(canonical(payload))
         with self.lock():
             path = self.root/case
@@ -100,4 +103,6 @@ class Store:
         videos = self.videos(case, payload)
         require({k: digest(v) for k, v in videos.items()} == payload["inputs"]["video"],
                 "raw", "Source changed since ingestion")
-        return self.ingest(report["config"], videos, report["log"], payload["review"]+[action])
+        batch = action if isinstance(action, list) else [action]
+        require(batch, "review", "Empty revision")
+        return self.ingest(report["config"], videos, report["log"], payload["review"]+batch)
