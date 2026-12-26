@@ -1,7 +1,13 @@
 PYTHON ?= python3.13
 PY = .venv/bin/python
 
-.PHONY: bootstrap models demo test browser acceptance verify release
+.PHONY: bootstrap models demo test browser acceptance verify vision verify-vision release
+vision:
+	$(PY) -m research.vision_study .local-vision.json
+
+verify-vision:
+	$(PY) -m research.vision_study verify .local-vision.json
+
 models:
 	$(PYTHON) -m research.weights
 
