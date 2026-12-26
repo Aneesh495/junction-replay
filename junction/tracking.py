@@ -33,7 +33,7 @@ def associate(name, frames):
         for key, history in tracks.items():
             last = history[-1]
             dt = time - last["time"][0]
-            if dt > .55:
+            if dt > .9:
                 continue
             x, y = predict(history, time)
             for i, obj in enumerate(objects):
@@ -50,6 +50,7 @@ def associate(name, frames):
                 key = options[0]
                 last = tracks[key][-1]
                 if last["index"]+1 < frame["index"]:
+                    obj["reliable"] = False
                     gap = frames[last["index"]:frame["index"]+1]
                     events.append(event("occlusion", Span(*last["time"]).hull(Span(*frame["time"])),
                                         [f["id"] for f in gap], track=key))

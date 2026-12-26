@@ -9,6 +9,7 @@ from .occupancy import lane_events, contact_events
 from .context import hypotheses, opportunities
 from .stops import stop_check
 from .interval import Span
+from .alignment import align, transitions
 
 
 def analyze(config, videos, log=None, keep=None):
@@ -37,6 +38,7 @@ def evaluate(config, views, log):
         events.extend(flags)
         for frame in view["frames"]:
             events.append(event("signal", Span(*frame["time"]), [frame["id"]], color=frame["color"]))
+        events.extend(transitions(view["frames"], RULE["max_gap_s"]))
         events.extend(contact_events(view["frames"]))
         for samples in tracks.values():
             events.extend(measurements(samples, RULE))
@@ -48,4 +50,4 @@ def evaluate(config, views, log):
                 events.append(crossing)
     events.extend(list(opportunities(events, log)))
     return dict(version=1, rule=RULE, config=config, log=log, views=views,
-                context=hypotheses(events), events=sorted(events, key=lambda item: item["time"][0]))
+                pairs=align(views, RULE["max_gap_s"]), context=hypotheses(events), events=sorted(events, key=lambda item: item["time"][0]))

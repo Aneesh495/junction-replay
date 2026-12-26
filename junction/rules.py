@@ -36,6 +36,7 @@ def entries(samples, cameras, log, rule):
         color, source, conflict, refs = resolve(window, cameras, log, rule["max_gap_s"])
         if not known:
             color, source = "unknown", "track gap"
+            refs = [f["id"] for frames in cameras for f in frames if Span(*f["time"]).overlaps(window)]
         verdict = {"red": "supported", "unknown": "unresolved"}.get(color, "cleared")
         yield event("entry", window, [p["id"] for p in segment] + refs,
                     track=sample["track"], color=color, source=source,
