@@ -18,7 +18,7 @@ class Ground:
                 "calibration", "Degenerate ground plane")
         self.inverse = np.linalg.inv(self.map)
         residuals = np.linalg.norm(self.project(plane) - pixels, axis=1)
-        self.rms = float(np.sqrt(np.mean(residuals ** 2)))
+        self.rms = round(float(np.sqrt(np.mean(residuals ** 2))), 9)
         self.error = float(residuals.max()) + camera["pixel_error"]
         self.survey = camera["survey_m"]
         self.hull = cv2.convexHull(pixels.astype(np.float32))
@@ -46,7 +46,9 @@ class Ground:
         require(np.all(denominators > 1e-6) or np.all(denominators < -1e-6),
                 "calibration", "Projection crosses the horizon")
         samples = cv2.perspectiveTransform(corners, self.map)
-        lo = samples.min(axis=1) - self.survey
-        hi = samples.max(axis=1) + self.survey
+        # Quantize outwards at nanometre resolution to keep a portable ledger.
+        # A small guard band covers numerical noise around grid boundaries.
+        lo = np.floor((samples.min(axis=1)-self.survey)*1e9 - .01) / 1e9
+        hi = np.ceil((samples.max(axis=1)+self.survey)*1e9 + .01) / 1e9
         inside = all(cv2.pointPolygonTest(self.hull, tuple(p), False) >= 0 for p in points)
         return lo.tolist(), hi.tolist(), inside
