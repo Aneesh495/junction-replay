@@ -111,7 +111,8 @@ def verify(data, public, videos=None):
                         "image", "Wrong PNG size")
                 image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
                 require(image is not None and list(image.shape[1::-1]) == size, "image", "Unreadable image")
-                for x, y, w, h in camera["masks"]:
+                masks = camera["masks"] + camera.get("frame_masks", {}).get(str(i), [])
+                for x, y, w, h in masks:
                     require(not image[y:y+h, x:x+w].any(), "privacy", "Exposed masked pixels")
                 if origin is None:
                     origin = item["pts"]

@@ -18,6 +18,7 @@ def encode(images):
     """Lossless fixture encoding. Each input timestamp is an integer millisecond."""
     output = BytesIO()
     with av.open(output, "w", format="matroska") as container:
+        container.flags |= av.container.Flags.bitexact.value
         stream = container.add_stream("ffv1", rate=1000)
         stream.pix_fmt = "bgr0"
         stream.codec_context.thread_count = 1
