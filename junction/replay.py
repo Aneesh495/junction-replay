@@ -11,6 +11,7 @@ from .stops import stop_check
 from .interval import Span
 from .alignment import align, transitions
 from .review import apply
+from .privacy import prepare, policy, WEIGHTS
 
 
 def analyze(config, videos, log=None, keep=None, actions=()):
@@ -20,20 +21,25 @@ def analyze(config, videos, log=None, keep=None, actions=()):
         name = camera["name"]
         ground = Ground(camera)
         frames = []
-        for i, packet in enumerate(decode(videos[name], camera["size"])):
-            frame, image = inspect(camera, ground, i, *packet)
+        packets = decode(videos[name], camera["size"])
+        for i, (packet, privacy) in enumerate(prepare(camera, packets)):
+            frame, image = inspect(camera, ground, i, *packet, privacy=privacy)
             if keep:
                 keep(frame, packet[-1])
             frames.append(frame)
         require(all(int(k) < len(frames) for k in camera.get("frame_masks", {})),
                 "privacy", "Frame mask refers to missing frame")
         views[name] = dict(rms_px=ground.rms, frames=frames)
+        if policy(camera) != "manual":
+            views[name]["models"] = WEIGHTS
     apply(config, views, list(actions))
     return evaluate(config, views, log)
 
 
 def quality(views, config, log):
     flags = []
+    if any(policy(cam) == "auto" for cam in config["cameras"]):
+        flags.append("privacy_review_required")
     if log and not log["synchronized"]:
         flags.append("untrusted_log_clock")
     if any(cam["clock_error_s"] * 2 >= RULE["max_gap_s"] for cam in config["cameras"]):

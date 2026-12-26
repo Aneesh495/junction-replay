@@ -16,6 +16,7 @@ from .replay import analyze, evaluate
 from .review import apply
 from .rules import RULE
 from .oracle import check
+from .privacy import audit, policy, verify_pixels, WEIGHTS
 
 LIMIT = 160_000_000
 
@@ -102,7 +103,9 @@ def verify(data, public, videos=None):
             ground = Ground(camera)
             frames = []
             origin = None
-            for i, item in enumerate(report["views"][name]["frames"]):
+            sequence = report["views"][name]["frames"]
+            audit(camera, sequence)
+            for i, item in enumerate(sequence):
                 key = f"{name}:{i}"
                 data = images[key]
                 size = camera["size"]
@@ -111,15 +114,17 @@ def verify(data, public, videos=None):
                         "image", "Wrong PNG size")
                 image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
                 require(image is not None and list(image.shape[1::-1]) == size, "image", "Unreadable image")
-                masks = camera["masks"] + camera.get("frame_masks", {}).get(str(i), [])
-                for x, y, w, h in masks:
-                    require(not image[y:y+h, x:x+w].any(), "privacy", "Exposed masked pixels")
+                verify_pixels(camera, item, image)
                 if origin is None:
                     origin = item["pts"]
                 from fractions import Fraction
                 time = float((item["pts"]-origin)*Fraction(item["base"]))
-                frames.append(inspect(camera, ground, i, item["pts"], item["base"], time, image)[0])
+                frame, _ = inspect(camera, ground, i, item["pts"], item["base"], time, image,
+                                   privacy=item.get("privacy"))
+                frames.append(frame)
             views[name] = dict(rms_px=ground.rms, frames=frames)
+            if policy(camera) != "manual":
+                views[name]["models"] = WEIGHTS
         apply(config, views, payload["review"])
         rebuilt = evaluate(config, views, log)
         require(canonical(rebuilt) == canonical(report), "replay", "Reconstruction differs")

@@ -56,12 +56,16 @@ def validate(config, log=None):
     controls = set()
     for c in cameras:
         fields(c, ["name", "size", "intrinsics", "distortion", "control", "offset_s",
-                   "clock_error_s", "pixel_error", "survey_m", "masks", "signal"], ["mode", "control_type", "frame_masks"])
+                   "clock_error_s", "pixel_error", "survey_m", "masks", "signal"],
+               ["mode", "control_type", "frame_masks", "privacy"])
         name = c["name"]
         require(isinstance(name, str) and re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,23}", name)
                 and name not in names, "camera", "Invalid or duplicate camera name")
         names.add(name)
-        require(c.get("mode", "paint") in ("paint", "manual"), "mode", "Expected paint or manual")
+        mode = c.get("mode", "paint")
+        require(mode in ("paint", "manual", "traffic"), "mode", "Expected paint, traffic or manual")
+        require(c.get("privacy", "auto") in ("auto", "opaque", "manual"), "privacy", "Unknown privacy mode")
+        require(mode != "traffic" or c.get("privacy") != "manual", "privacy", "Traffic requires automatic masks")
         control = c.get("control_type", "signal")
         require(control in ("signal", "stop"), "control", "Unknown control type")
         controls.add(control)
