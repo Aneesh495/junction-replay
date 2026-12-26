@@ -40,7 +40,9 @@ def check_ambiguity():
     for second in (False, True):
         for delta in (-.09, .09):
             a,b = [story(order,delta,second) for order in (-1,1)]
-            assert a["video"]==b["video"] and a["verdicts"]==b["verdicts"]
-            assert "supported" not in a["verdicts"]
+            if a["video"] != b["video"] or a["verdicts"] != b["verdicts"]:
+                raise ValueError("Swapped order changed visible evidence")
+            if not a["verdicts"] or set(a["verdicts"]) != {"unresolved"}:
+                raise ValueError("Hidden contact must remain unresolved")
             results.extend([a,b])
     return results

@@ -21,6 +21,7 @@ def check(data, source, rerun=True):
     for args, row in zip(SPLIT, rows, strict=True):
         trial = Trial(*args)
         require(row["key"]==trial.key, "split", "Reordered or missing episode")
+        require(row["raw_verified"] is True, "raw", "Missing raw replay")
         require(all(lo<=hi for key in ("front","entry","speed") for lo,hi,_ in row[key]),
                 "interval", "Inverted interval")
         if rerun:
