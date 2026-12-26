@@ -6,6 +6,7 @@ __pycache__/
 build/
 dist/
 .local/
+.local-study.json
 *.key
 *.jr
 .DS_Store
