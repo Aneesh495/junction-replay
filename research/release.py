@@ -8,7 +8,6 @@ import platform
 
 from junction.codec import canonical, digest, read
 from junction.errors import require
-from junction.evidence import verify
 from junction import __version__
 from .campaign import campaign
 from .verify import check

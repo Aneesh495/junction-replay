@@ -32,6 +32,22 @@ def analyze(config, videos, log=None, keep=None, actions=()):
     return evaluate(config, views, log)
 
 
+def quality(views, config, log):
+    flags = []
+    if log and not log["synchronized"]:
+        flags.append("untrusted_log_clock")
+    if any(cam["clock_error_s"] * 2 >= RULE["max_gap_s"] for cam in config["cameras"]):
+        flags.append("camera_clock_uncertain")
+    if any(frame["color"] == "unknown" for view in views.values() for frame in view["frames"]):
+        flags.append("signal_gap")
+    if any(not frame["objects"] for view in views.values() for frame in view["frames"]):
+        flags.append("missing_objects")
+    if any(not o["reliable"] for view in views.values() for frame in view["frames"]
+           for o in frame["objects"]):
+        flags.append("uncertain_footprint")
+    return dict(mode="limited" if flags else "observed", flags=flags)
+
+
 def evaluate(config, views, log):
     cameras = [view["frames"] for view in views.values()]
     events = []
@@ -54,4 +70,5 @@ def evaluate(config, views, log):
                 events.append(crossing)
     events.extend(list(opportunities(events, log)))
     return dict(version=1, rule=RULE, config=config, log=log, views=views,
+                status=quality(views, config, log),
                 pairs=align(views, RULE["max_gap_s"]), context=hypotheses(events), events=sorted(events, key=lambda item: item["time"][0]))

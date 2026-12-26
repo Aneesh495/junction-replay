@@ -88,7 +88,8 @@ def dispatch(args):
         config = parse(read(args.config, 1_000_000))
         log = parse(read(args.log, 1_000_000)) if args.log else None
         validate(config, log)
-        return dict(case=store.ingest(config, video_map(args.videos), log))
+        case = store.ingest(config, video_map(args.videos), log)
+        return dict(case=case, status=store.load(case)[1]["report"]["status"])
     if args.command == "review":
         return dict(case=store.revise(args.case, parse(read(args.action, 20_000))))
     if args.command == "inspect":
