@@ -4,6 +4,19 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from junction.evidence import pack, seal, unpack, verify
 from junction.errors import JunctionError
 from junction.scene import demo
+from junction.study import KINDS, Trial
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_clear_approach_replay(kind):
+    config, videos, _ = Trial(kind, "oblique", "clear", 10).render()
+    key = Ed25519PrivateKey.generate()
+    data, _ = seal(config, videos, None, [], key)
+    report = verify(data, key.public_key().public_bytes_raw(), videos)["report"]
+    entry = next(e for e in report["events"] if e["kind"] == "entry")
+    if kind == "red":
+        assert entry["red_entry"] == "supported"
+        assert len(entry["bracket"]) < len(entry["refs"])
 
 
 @pytest.fixture(scope="module")
