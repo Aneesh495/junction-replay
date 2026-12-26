@@ -24,7 +24,7 @@ def build():
     source = git("rev-parse","HEAD").decode().strip()
     require(not git("status","--porcelain"), "source", "Build a clean commit")
     require(os.getenv("GITHUB_SHA",source)==source, "source", "Wrong checkout")
-    require(not os.getenv("GITHUB_REF_NAME") or os.getenv("GITHUB_REF_NAME")=="v"+__version__+"-preview.1",
+    require(not os.getenv("GITHUB_REF_NAME") or os.getenv("GITHUB_REF_NAME")=="v"+__version__+"-preview.2",
             "version","Wrong tag")
     dist=Path("dist")
     dist.mkdir()
@@ -52,9 +52,11 @@ def build():
     (dist/"evidence.json").write_bytes(canonical(evidence))
     summary=study["summary"]["all"]
     m=summary["micro"]
-    notes=f"""# Junction Replay Preview 1
+    notes=f"""# Junction Replay Preview 2
 
 Source `{source}`
+
+Cross-platform replay uses outward-rounded ground bounds. The initial draft failed a macOS replay of the Linux-generated measurements and stayed unpublished.
 
 Generated laboratory scenes only. The two supplied MKV files have no real people or plates.
 The same {demo['frames']} frames yield unresolved red entry without the synchronized log and supported red entry with it.

@@ -12,6 +12,10 @@ The first measured study at 6f09c4b had 165 true positives, 27 misses, zero fals
 
 Missing views, clock drift, reflections, camera motion, glare beyond the simulated levels, nonplanar roads, partial objects and similar paint can invalidate measurements. The rule checks assume the camera sees the correct signal group and the vehicle remains within the declared model. Continuous behavior between samples remains an assumption. Use controlled, consented low-speed work with measured markers for further validation. Keep all simulated contacts inert.
 
+## Portability
+
+The first release candidate produced identical video bytes, reference annotations and decisions on Linux and macOS. Small CPU-dependent differences in the inferred geometry caused strict replay to reject the Linux dossier on macOS. The current version rounds the lower and upper spatial bounds outward to a nanometre grid with a small guard band. It records residuals and headings to nine decimal places. These digits serve reproducibility and give no guarantee of physical accuracy. The verifier still compares entire reports exactly.
+
 ## References
 
 The fictional rules are pinned in junction/rules.py. The following references informed data representation and scope.
