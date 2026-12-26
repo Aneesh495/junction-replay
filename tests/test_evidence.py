@@ -22,7 +22,7 @@ def test_replay(dossier):
         verify(data, public, dict(videos, west=b"changed"))
 
 
-@pytest.mark.parametrize("change", ["timestamp", "hidden", "threshold", "merge", "verdict"])
+@pytest.mark.parametrize("change", ["timestamp", "hidden", "threshold", "merge", "verdict", "speed", "offset", "bracket"])
 def test_semantic_changes(dossier, change):
     key, public, data, _ = dossier
     payload, images = unpack(data, public)
@@ -36,6 +36,12 @@ def test_semantic_changes(dossier, change):
         report["rule"]["dwell_s"] = 0
     elif change == "merge":
         next(f for f in frames if f["objects"])["objects"][0]["track"] = "east/cyan.1"
+    elif change == "speed":
+        next(e for e in report["events"] if e["kind"] == "speed")["mps"][1] += .01
+    elif change == "offset":
+        report["pairs"][0]["offset_s"][0] -= .001
+    elif change == "bracket":
+        next(e for e in report["events"] if e["kind"] == "entry")["time"][0] += .01
     else:
         next(e for e in report["events"] if e["kind"] == "entry")["red_entry"] = "cleared"
     with pytest.raises(JunctionError):
