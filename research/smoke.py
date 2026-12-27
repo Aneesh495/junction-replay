@@ -9,6 +9,11 @@ import zipfile
 
 
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print("Usage: smoke.py DIST SOURCE")
+        return
+    if len(sys.argv) != 3 or sys.argv[1].startswith("-"):
+        raise SystemExit("Usage: smoke.py DIST SOURCE")
     dist = Path(sys.argv[1]).resolve()
     source = sys.argv[2]
     files = set()
